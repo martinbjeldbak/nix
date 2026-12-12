@@ -49,6 +49,40 @@
 
   programs.waybar.enable = true;
 
+  # Session daemons that Arch started from its packages' user units.
+  services.hypridle.enable = true;
+
+  systemd.user.services.hyprpaper = {
+    description = "Hyprpaper";
+    documentation = [ "https://wiki.hypr.land/Hypr-Ecosystem/hyprpaper/" ];
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    requires = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+    serviceConfig = {
+      ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
+      Restart = "on-failure";
+      Slice = "session.slice";
+    };
+  };
+
+  systemd.user.services.swaync = {
+    description = "SwayNC notification daemon";
+    documentation = [ "https://github.com/ErikReider/SwayNotificationCenter" ];
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+    serviceConfig = {
+      Type = "dbus";
+      BusName = "org.freedesktop.Notifications";
+      ExecStart = "${pkgs.swaynotificationcenter}/bin/swaync";
+      ExecReload = "${pkgs.swaynotificationcenter}/bin/swaync-client --reload-config";
+      Restart = "on-failure";
+    };
+  };
+
   # Vicinae runs as a session daemon; both `vicinae toggle` and `vicinae dmenu`
   # talk to it. The package ships this unit, but NixOS only auto-links system
   # units, so define the user unit here and start it with the session.
@@ -70,6 +104,7 @@
 
   xdg.portal = {
     enable = true;
+    xdgOpenUsePortal = true;
     config.hyprland = {
       default = [
         "hyprland"
@@ -117,10 +152,6 @@
   services.printing.enable = true;
   services.printing.drivers = [ pkgs.epson-escpr ];
 
-  # Scanner support for simple-scan; sane-airscan covers network/eSCL devices.
-  hardware.sane.enable = true;
-  hardware.sane.extraBackends = [ pkgs.sane-airscan ];
-
   # capslock -> esc, as in /etc/keyd/default.conf
   services.keyd = {
     enable = true;
@@ -130,8 +161,8 @@
     };
   };
 
-  # --- GNOME bits used by the apps, not the shell --------------------------
-  # services.gnome.gnome-keyring is deliberately not enabled: oo7 below owns
+  # --- GIO/GVFS for GTK apps and portals ------------------------------------
+  # gnome-keyring is deliberately not enabled: oo7 below owns
   # org.freedesktop.secrets. Running both would race for the D-Bus name.
   services.gvfs.enable = true;
 
@@ -170,7 +201,6 @@
     # Hyprland ecosystem
     cliphist
     grimblast # maintained screenshot helper (output/active/area)
-    hypridle
     hyprlock
     hyprpaper
     hyprpicker
@@ -192,29 +222,6 @@
     opencode
     polychromatic
 
-    # GNOME apps you actually use
-    baobab
-    evince
-    gnome-calculator
-    gnome-calendar
-    gnome-characters
-    gnome-clocks
-    gnome-connections
-    gnome-disk-utility
-    gnome-font-viewer
-    gnome-logs
-    gnome-maps
-    gnome-music
-    gnome-system-monitor
-    gnome-text-editor
-    gnome-weather
-    loupe
-    nautilus
-    simple-scan
-    snapshot
-    sushi
-    totem
-
     # Misc desktop
     bluetui
     brightnessctl
@@ -231,12 +238,12 @@
     qpwgraph
     tecla
     thunderbird
+    vesktop
     vlc
     xournalpp
 
     # Browsers (unfree, allowed in core.nix)
     firefox
     google-chrome
-    microsoft-edge
   ];
 }

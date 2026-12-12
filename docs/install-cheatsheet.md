@@ -54,13 +54,15 @@ passwd martin
 rm -f ~/.config/systemd/user/openrgb-server.service
 rm -f ~/.config/systemd/user/sunshine.service
 rm -f ~/.config/systemd/user/default.target.wants/{syncthing,backrest,openrgb-server}.service
-rm -f ~/.config/systemd/user/graphical-session.target.wants/vicinae.service
+rm -f ~/.config/systemd/user/graphical-session.target.wants/{vicinae,waybar,hypridle,hyprpaper,swaync}.service
+rm -f ~/.config/systemd/user/wayland-session@hyprland.desktop.target.wants/hyprpanel.service
 systemctl --user daemon-reload
 ```
 
 Then: `nvidia-smi`, `scxctl get`, `sysctl net.ipv4.tcp_congestion_control`,
 Steam library, `podman run --rm hello-world`, `oo7-cli list-collections`,
-`systemctl --user status vicinae`, `ls /mnt/data`.
+`systemctl --user status {vicinae,waybar,hypridle,hyprpaper,swaync}`,
+`ls /mnt/data`.
 
 ## If it goes wrong
 

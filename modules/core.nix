@@ -135,7 +135,13 @@
     ];
   };
   users.mutableUsers = true;
-  security.sudo.wheelNeedsPassword = true;
+
+  # Memory-safe sudo implementation; replaces security.sudo.
+  security.sudo-rs = {
+    enable = true;
+    wheelNeedsPassword = true;
+  };
+
   programs.zsh.enable = true;
 
   security.apparmor.enable = true;

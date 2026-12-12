@@ -83,3 +83,6 @@ ratio = [1, 4, 3]
 On Arch, yazi is already installed: run `yazi` in a terminal. On NixOS it is in
 `environment.systemPackages`; use `yazi` or `ghostty -e yazi`. The portal only
 invokes it when an application opens a file dialog.
+
+Hyprland's `Mod+E` file manager now opens `ghostty -e yazi` in a floating
+window, so yazi replaces Nautilus for file browsing too.

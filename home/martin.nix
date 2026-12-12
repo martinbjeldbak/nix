@@ -22,7 +22,7 @@
     bat
     delta
     direnv
-    nix-direnv # chezmoi's zshrc must source share/nix-direnv/direnvrc
+    nix-direnv # sourced from chezmoi's .zshrc
     eza
     fastfetch
     fd
