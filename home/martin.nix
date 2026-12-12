@@ -34,6 +34,7 @@
     neovim
     ripgrep
     tmux
+    trash-cli
     zoxide
 
     # languages / runtimes

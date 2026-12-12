@@ -14,6 +14,19 @@
   # in GNOME Shell and a full Xorg server just to draw a login box.
   services.displayManager.regreet = {
     enable = true;
+    settings = {
+      # Skip the user/session pickers: auto-login the last user with their last
+      # used session (Hyprland (uwsm-managed)) and only prompt for the password.
+      # ReGreet still cancels rather than logging in if the account needs no auth.
+      skip_selection = true;
+
+      # Wallpaper. The path is interpolated so the image is copied into the Nix
+      # store: the greeter runs as `greeter` and cannot read 0700 home dirs.
+      background = {
+        path = "${../assets/greeter-bg.jpg}";
+        fit = "Cover";
+      };
+    };
     # Minimal Frappé styling; deliberately not touching theme packages so a
     # mismatched theme name can't leave you without a login screen.
     extraCss = ''
