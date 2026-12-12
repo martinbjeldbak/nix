@@ -160,7 +160,7 @@ in
       ];
 
       compositor = {
-        hdr = false; # the display is not HDR; upstream default is now true
+        hdr = false;
         keyboard = {
           layout = "us";
           variant = "";
