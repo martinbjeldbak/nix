@@ -100,6 +100,16 @@
       RestartSec = 60;
       KillMode = "process";
     };
+    # Units get coreutils/findutils/grep/sed/systemd on PATH only, but this
+    # daemon launches whatever the .desktop entries say, and nearly every
+    # Exec= in /run/current-system/sw/share/applications is a bare name
+    # ("blueman-manager", "thunderbird"). Without the profile dirs every
+    # launch died with "execve: No such file or directory".
+    environment.PATH = lib.mkForce (
+      "/run/current-system/sw/bin"
+      + ":/etc/profiles/per-user/${config.users.users.martin.name}/bin"
+      + ":${config.users.users.martin.home}/.local/bin"
+    );
   };
 
   xdg.portal = {
@@ -225,6 +235,9 @@
     # Misc desktop
     bluetui
     brightnessctl
+    # Cursor theme. The name (catppuccin-frappe-mauve-cursors) is referenced by
+    # ~/.config/uwsm/env and the GTK settings; this only puts it in XCURSOR_PATH.
+    (catppuccin-cursors.frappeMauve)
     dualsensectl
     easyeffects
     gimp
@@ -234,7 +247,13 @@
     mpv
     nwg-look
     obsidian
-    plex-desktop
+    # Plex's QtWebEngine GPU process can't create a shared EGL context on the
+    # NVIDIA Wayland driver: the webview stays blank white and floods the log
+    # with EGL_BAD_CONTEXT. The package's DISABLE_WAYLAND=1 is a no-op (the
+    # binary never reads it) and the wrapper unsets QT_QPA_PLATFORM, so force
+    # XWayland via extraEnv, which lands after that unset. Qt then uses xcb/GLX
+    # and renders fine with GPU accel enabled.
+    (plex-desktop.override { extraEnv = { QT_QPA_PLATFORM = "xcb"; }; })
     qpwgraph
     tecla
     thunderbird

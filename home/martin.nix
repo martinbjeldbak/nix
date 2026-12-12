@@ -45,6 +45,9 @@
     rustup
     uv
 
+    # nix tooling
+    nixd
+
     # lint / format
     markdownlint-cli2
     prettier
@@ -84,8 +87,14 @@
     yubikey-manager
   ];
 
-  # Syncthing: enable once the existing ~/.config/syncthing identity is
-  # confirmed to be reused (the module defaults to the same paths). Left off
-  # for the first boot so it cannot rewrite config.xml unexpectedly.
-  # services.syncthing.enable = true;
+  # Syncthing: reuses the existing identity at ~/.local/state/syncthing
+  # (the module prefers that state-dir config.xml over ~/.config/syncthing).
+  # overrideDevices/overrideFolders default to TRUE and would delete devices
+  # and folders not declared here — keep them false until pairing and folders
+  # are declared properly.
+  services.syncthing = {
+    enable = true;
+    overrideDevices = false;
+    overrideFolders = false;
+  };
 }

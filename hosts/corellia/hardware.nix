@@ -34,8 +34,28 @@
   boot.kernelModules = [
     "kvm-amd"
     "ntsync"
+    "it87"
   ];
-  boot.extraModulePackages = [ ];
+
+  # X570 AORUS ELITE uses an ITE IT8688E Super I/O, which the in-tree it87
+  # driver does not know. The out-of-tree module plus a forced ID restores
+  # fan/pump sensors and PWM (which is what CoolerControl needs; without it
+  # the board's fans show up "Unmanaged").
+  boot.extraModulePackages = [ config.boot.kernelPackages.it87 ];
+
+  # Kernel 6.18 also builds its own it87.ko (CONFIG_SENSORS_IT87=m) and its
+  # chip table has no IT8688E, so it cannot bind this board. Two modules with
+  # the same path also make buildEnv fail, so drop the in-tree driver.
+  boot.kernelPatches = [
+    {
+      name = "it87-in-tree-off";
+      patch = null;
+      structuredExtraConfig.SENSORS_IT87 = lib.mkForce lib.kernel.no;
+    }
+  ];
+  boot.extraModprobeConfig = ''
+    options it87 force_id=0x8688 ignore_resource_conflict=1
+  '';
 
   fileSystems."/" = {
     device = "/dev/disk/by-label/NIXOS";

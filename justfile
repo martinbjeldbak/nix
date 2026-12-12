@@ -1,0 +1,49 @@
+# corellia NixOS — task runner
+#
+#   just            list recipes
+#   just switch     build + activate
+#   just check      what CI runs
+host  := "corellia"
+flake := ".#" + host
+
+default:
+    @just --list
+
+# Build and activate the system (sudo prompts for a password)
+switch:
+    sudo nixos-rebuild switch --flake {{flake}}
+
+# Build the system without activating it
+build:
+    nixos-rebuild build --flake {{flake}}
+
+# Evaluate the flake (fast; what CI does first)
+check:
+    nix flake check
+
+# Force the full system closure to evaluate (catches bad package/option names)
+eval:
+    nix eval --raw {{flake}}.config.system.build.toplevel.drvPath
+
+# Bootable QEMU VM of this exact configuration
+vm:
+    nixos-rebuild build-vm --flake {{flake}}
+    @echo "run: ./result/bin/run-{{host}}-vm"
+
+# Format all tracked Nix files
+fmt:
+    nix fmt
+
+# Formatting check only (same command as CI)
+fmt-check:
+    nix fmt -- --check $(git ls-files '*.nix')
+
+# Delete store paths older than 14 days
+gc:
+    sudo nix-collect-garbage --delete-older-than 14d
+
+# Show the current generation and store size
+status:
+    @nixos-version
+    @echo "generation: $(readlink /run/current-system | sed 's|.*-||')"
+    @du -sh /nix/store 2>/dev/null | cut -f1 | xargs -I{} echo "store: {}"

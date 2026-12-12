@@ -60,6 +60,7 @@
     mangohud
     gamescope
     steam-run
+    wowup-cf
 
     # Emulation
     dolphin-emu

@@ -32,6 +32,13 @@
     # branch defaults to "stable"; set hardware.nvidia.branch to pin another.
   };
 
+  # The Linux driver ships with Resizable BAR disabled (EnableResizableBar: 0),
+  # which keeps BAR1 at 256 MiB on Ampere. Needs "Above 4G Decoding" and
+  # "Re-Size BAR Support" enabled in the X570 BIOS (CSM off) to take effect.
+  boot.extraModprobeConfig = ''
+    options nvidia NVreg_EnableResizableBar=1
+  '';
+
   # CDI spec generation for podman (immich-ml CUDA container).
   hardware.nvidia-container-toolkit.enable = true;
 }
