@@ -148,16 +148,6 @@ in
 
       application_scanner = [
         {
-          type = "steam";
-          library = "$HOME/.local/share/Steam";
-          command = [
-            (lib.getExe pkgs.steam)
-            "-bigpicture"
-            "steam://rungameid/{game_id}"
-          ];
-          launch_timeout_secs = 2;
-        }
-        {
           type = "heroic";
           config_dir = "$HOME/.config/heroic";
           command = [
