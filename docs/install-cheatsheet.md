@@ -12,6 +12,7 @@ Result: Windows gone, NixOS on `nvme0n1` (970 EVO Plus), Arch still bootable on
 - [ ] `backrest`: latest snapshot is recent
 - [ ] Ventoy upgraded; both NixOS ISOs hash-verified on the stick
 - [ ] `git -C ~/Projects/corellia-nixos status` clean and pushed
+- [ ] `hosts/corellia/disko.nix` committed (flakes ignore untracked files)
 - [ ] `sudo umount /mnt/win`
 
 ## In the live ISO (UEFI boot, graphical ISO)
@@ -19,36 +20,30 @@ Result: Windows gone, NixOS on `nvme0n1` (970 EVO Plus), Arch still bootable on
 ```bash
 sudo -i
 
-# 1. reach the repo on the shared home
+# 1. copy the repo to /tmp (disko mounts over /mnt)
 mkdir -p /mnt/home
 mount -o ro,subvol=@home /dev/nvme1n1p2 /mnt/home
-ls /mnt/home/martin/Projects/corellia-nixos
-
-# 2. wipe nvme0n1 and create @nixos/@nix  (type ERASE)
-bash /mnt/home/martin/Projects/corellia-nixos/scripts/wipe-windows.sh
+cp -a /mnt/home/martin/Projects/corellia-nixos /tmp/corellia-nixos
 umount /mnt/home
 
-# 3. mount everything for the install
-OPTS="compress=zstd:3,ssd,discard=async,space_cache=v2,noatime"
-mount -o subvol=@nixos,$OPTS /dev/nvme0n1p1 /mnt
-mkdir -p /mnt/{nix,home,boot}
-mount -o subvol=@nix,$OPTS /dev/nvme0n1p1 /mnt/nix
-mount -o subvol=@home,compress=zstd:3,$OPTS /dev/nvme1n1p2 /mnt/home
-mount /dev/nvme1n1p1 /mnt/boot
-findmnt /mnt /mnt/nix /mnt/home /mnt/boot
+# 2. partition, format and mount with disko (wipes only the 970 EVO Plus)
+lsblk -o NAME,SIZE,MODEL,SERIAL   # confirm the 970 EVO Plus
+nix run github:nix-community/disko/latest -- \
+  --mode destroy,format,mount \
+  --flake /tmp/corellia-nixos#corellia
 
-# 4. confirm device paths before writing anything
-nixos-generate-config --root /mnt --show-hardware-config
-#    /home must be UUID c8acbca9-df42-4675-a74f-f85bc2953aa6 subvol=@home
-#    /boot must be UUID FCF9-A890
-#    if either differs -> STOP
+# 3. mount the shared ESP and /home
+mkdir -p /mnt/boot /mnt/home
+mount /dev/disk/by-uuid/FCF9-A890 /mnt/boot
+mount -o subvol=@home,compress=zstd:3,noatime \
+  /dev/disk/by-uuid/c8acbca9-df42-4675-a74f-f85bc2953aa6 /mnt/home
+findmnt /mnt /mnt/nix /mnt/boot /mnt/home
 
-# 5. install
-nixos-install --flake /mnt/home/martin/Projects/corellia-nixos#corellia --root /mnt
+# 4. install
+nixos-install --flake /tmp/corellia-nixos#corellia --root /mnt
 ```
 
-Never format `/mnt/boot`. If `sgdisk` is missing:
-`nix-shell -p gptfdisk util-linux btrfs-progs`.
+disko never touches `/mnt/boot`; it is the existing shared ESP on `nvme1n1p1`.
 
 ## First boot
 
@@ -59,11 +54,13 @@ passwd martin
 rm -f ~/.config/systemd/user/openrgb-server.service
 rm -f ~/.config/systemd/user/sunshine.service
 rm -f ~/.config/systemd/user/default.target.wants/{syncthing,backrest,openrgb-server}.service
+rm -f ~/.config/systemd/user/graphical-session.target.wants/vicinae.service
 systemctl --user daemon-reload
 ```
 
 Then: `nvidia-smi`, `scxctl get`, `sysctl net.ipv4.tcp_congestion_control`,
-Steam library, `podman run --rm hello-world`, `ls /mnt/data`.
+Steam library, `podman run --rm hello-world`, `oo7-cli list-collections`,
+`systemctl --user status vicinae`, `ls /mnt/data`.
 
 ## If it goes wrong
 

@@ -24,8 +24,9 @@
     '';
   };
 
-  # GDM used to unlock the login keyring through its own PAM service.
-  security.pam.services.greetd.enableGnomeKeyring = true;
+  # oo7's NixOS module only hooks the `login` PAM service. greetd/ReGreet
+  # authenticates through its own service, so wire the unlock up here too.
+  security.pam.services.greetd.oo7.enable = true;
 
   # cage (the greeter's Wayland compositor) needs DRM access. logind normally
   # grants it via seat ACLs, but the video group removes that as a failure mode.
@@ -48,6 +49,25 @@
 
   programs.waybar.enable = true;
 
+  # Vicinae runs as a session daemon; both `vicinae toggle` and `vicinae dmenu`
+  # talk to it. The package ships this unit, but NixOS only auto-links system
+  # units, so define the user unit here and start it with the session.
+  systemd.user.services.vicinae = {
+    description = "Vicinae Launcher Daemon";
+    documentation = [ "https://docs.vicinae.com" ];
+    wantedBy = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    requires = [ "dbus.socket" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.vicinae}/bin/vicinae server --replace";
+      ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
+      Restart = "always";
+      RestartSec = 60;
+      KillMode = "process";
+    };
+  };
+
   xdg.portal = {
     enable = true;
     config.hyprland = {
@@ -56,7 +76,7 @@
         "gtk"
       ];
       "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
-      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+      "org.freedesktop.impl.portal.Secret" = [ "oo7-portal" ];
     };
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
   };
@@ -81,6 +101,10 @@
   services.printing.enable = true;
   services.printing.drivers = [ pkgs.epson-escpr ];
 
+  # Scanner support for simple-scan; sane-airscan covers network/eSCL devices.
+  hardware.sane.enable = true;
+  hardware.sane.extraBackends = [ pkgs.sane-airscan ];
+
   # capslock -> esc, as in /etc/keyd/default.conf
   services.keyd = {
     enable = true;
@@ -91,10 +115,16 @@
   };
 
   # --- GNOME bits used by the apps, not the shell --------------------------
-  services.gnome.gnome-keyring.enable = true;
+  # services.gnome.gnome-keyring is deliberately not enabled: oo7 below owns
+  # org.freedesktop.secrets. Running both would race for the D-Bus name.
   services.gvfs.enable = true;
 
   # --- secrets / peripherals ----------------------------------------------
+  # oo7 is the freedesktop Secret Service implementation that replaced
+  # gnome-keyring in GNOME OS and Fedora 45. Chrome, VS Code and libsecret
+  # apps use it for their secret storage. 1Password remains the password
+  # vault; it is not a Secret Service provider.
+  services.oo7.enable = true;
   programs._1password-gui = {
     enable = true;
     polkitPolicyOwners = [ "martin" ];
@@ -104,32 +134,10 @@
   hardware.logitech.wireless.enable = true;
 
   # --- Flatpak -------------------------------------------------------------
-  # All four apps are *system*-installed on Arch (/var/lib/flatpak), so the
-  # apps themselves do not survive the switch — but their data in ~/.var/app
-  # does, because that is in the shared /home. nixpkgs' services.flatpak has no
-  # package/remote options, so a one-shot installs them idempotently.
+  # Flatpak support for manual installs; no declarative packages right now.
+  # To manage apps declaratively later, re-add the nix-flatpak input and use
+  # services.flatpak.packages here.
   services.flatpak.enable = true;
-
-  systemd.services.flatpak-corellia-apps = {
-    description = "Install corellia Flatpak apps from Flathub";
-    wantedBy = [ "multi-user.target" ];
-    wants = [ "network-online.target" ];
-    after = [ "network-online.target" ];
-    path = [ pkgs.flatpak ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    script = ''
-      flatpak remote-add --if-not-exists flathub \
-        https://dl.flathub.org/repo/flathub.flatpakrepo || true
-      flatpak install -y --system flathub \
-        tv.plex.PlexDesktop \
-        com.kagi.OrionGtk \
-        com.cakewallet.CakeWallet \
-        com.github.tchx84.Flatseal || true
-    '';
-  };
 
   # --- fonts ---------------------------------------------------------------
   fonts.packages = with pkgs; [
@@ -149,21 +157,17 @@
   environment.systemPackages = with pkgs; [
     # Hyprland ecosystem
     cliphist
-    grim
-    grimblast
+    grimblast # maintained screenshot helper (output/active/area)
     hypridle
     hyprlock
     hyprpaper
     hyprpicker
-    hyprshot
+    hyprshutdown
     hyprsunset
-    slurp
     swaynotificationcenter
-    tofi
     waypaper
     wl-clipboard
     wlr-randr
-    wofi
     xclip
 
     # Terminals / launchers
@@ -193,32 +197,29 @@
     gnome-weather
     loupe
     nautilus
-    seahorse
     simple-scan
     snapshot
     sushi
     totem
 
     # Misc desktop
+    bluetui
     brightnessctl
     dualsensectl
     easyeffects
-    gnome-extension-manager
     gimp
-    gnome-tweaks
     helvum
+    libnotify
     libreoffice
     mpv
     nwg-look
-    obs-studio
     obsidian
+    plex-desktop
     qpwgraph
-    solaar
     tecla
     thunderbird
     vlc
     xournalpp
-    yubikey-manager
 
     # Browsers (unfree, allowed in core.nix)
     firefox

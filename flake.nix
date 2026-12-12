@@ -38,6 +38,10 @@
         ];
       };
 
+      # Read by `nix run github:nix-community/disko/latest -- --flake .#corellia`.
+      # No disko flake input is needed for this output.
+      diskoConfigurations.corellia = import ./hosts/corellia/disko.nix;
+
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
     };
 }

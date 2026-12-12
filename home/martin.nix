@@ -20,35 +20,30 @@
     # shell / CLI
     atuin
     bat
-    btop
     delta
     direnv
+    nix-direnv # chezmoi's zshrc must source share/nix-direnv/direnvrc
     eza
     fastfetch
     fd
     fzf
-    git
     gh
-    htop
-    jq
     just
     lazygit
     mise
     neovim
     ripgrep
-    rsync
     tmux
-    tree
     zoxide
 
     # languages / runtimes
+    devenv
     go
     nodejs
     pnpm
     python3
     rustup
     uv
-    yarn
 
     # lint / format
     markdownlint-cli2
@@ -67,6 +62,7 @@
     fluxcd
     helmfile
     kubernetes-helm
+    kubectl
     kustomize
     k9s
     opentofu
@@ -80,11 +76,10 @@
     inetutils
     mitmproxy
     tcpdump
-    wireshark
 
     # misc tools
     sqlitebrowser
-    vscode
+    vscode-fhs
     yt-dlp
     yubikey-manager
   ];

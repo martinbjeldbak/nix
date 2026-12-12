@@ -5,10 +5,10 @@
 Dual-boot NixOS for `corellia` (Ryzen 7 5800X / RTX 3080 / X570), sharing
 `/home` and the EFI system partition with the existing Arch Linux install.
 
-**Status: `nix flake check`, formatting, and full system evaluation pass**
-(checked 2026-12-12 against nixpkgs `a349d4b3`, home-manager `0b24159c`).
-Not yet installed. Device paths still need confirmation from
-`nixos-generate-config` on the installer.
+**Status:** CI checks formatting, `nix flake check`, and a full system
+evaluation. The NixOS closure evaluated locally on 2026-12-12 against nixpkgs
+`a349d4b3` (evaluation only, no build). Not yet installed. Device paths still
+need confirmation from `nixos-generate-config` on the installer.
 
 ## Layout
 
@@ -25,15 +25,17 @@ Arch stays on `nvme1n1p2` (`subvol=@`) as the fallback until parity.
 
 - `flake.nix` — nixpkgs unstable + home-manager
 - `hosts/corellia/hardware.nix` — filesystems, kernel modules, microcode
+- `hosts/corellia/disko.nix` — declarative target-disk layout for disko
 - `modules/core.nix` — boot, kernel params, zram, sysctls, users, locale
 - `modules/nvidia.nix` — nvidia-open, modeset, suspend hooks, CDI
-- `modules/desktop.nix` — greetd + ReGreet login, Hyprland (uwsm), audio, BT, printing, keyd
+- `modules/desktop.nix` — greetd + ReGreet login, Hyprland (uwsm), oo7 secret service, audio, BT, printing, keyd
 - `modules/gaming.nix` — Steam/gamescope, scx_lavd, ntsync, BBR, Proton
 - `modules/storage.nix` — NAS NFS automounts, btrfs scrub
 - `modules/services.nix` — OpenRGB, OpenRazer, CoolerControl, Moonshine, Backrest
 - `modules/virtualisation.nix` — rootless podman (docker CLI), libvirt
 - `home/martin.nix` — packages only; dotfiles stay in chezmoi
 - `docs/hyprland-hjem.md` — note on managing Hyprland config with Hjem
+- `docs/lanzaboote.md` — Secure Boot plan, deferred until Arch is retired
 - `.github/workflows/ci.yaml` — format, flake-check, and full-evaluation CI
 - `.renovaterc.json5` — Renovate updates for `flake.lock` and GitHub Actions
 
@@ -50,8 +52,10 @@ nix flake check
 nixos-rebuild build-vm --flake .#corellia
 ./result/bin/run-corellia-vm
 
-# apply from inside the NixOS ISO, with the target mounted at /mnt
-nixos-install --flake /mnt/home/martin/Projects/corellia-nixos#corellia --root /mnt
+# install from the NixOS ISO (copy the repo to /tmp first; see the runbook)
+nix run github:nix-community/disko/latest -- \
+  --mode destroy,format,mount --flake /tmp/corellia-nixos#corellia
+nixos-install --flake /tmp/corellia-nixos#corellia --root /mnt
 ```
 
 ## CI
@@ -86,5 +90,9 @@ derivations and pulls tens of GiB. Build locally with `nixos-rebuild build`.
 - **No Hyprland flake input.** nixpkgs-unstable is recent enough and is served
   from `cache.nixos.org`; see `modules/desktop.nix` for the switch-over snippet
   if you later want git Hyprland + plugins.
+- **No Secure Boot yet.** Lanzaboote would also have to sign Arch's kernel and
+  initrd while both systems share the ESP, and Arch's `bootctl update` can
+  replace the signed bootloader. Revisit after Arch is retired; see
+  `docs/lanzaboote.md`.
 
 See `docs/migration-runbook.md`.

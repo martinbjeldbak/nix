@@ -50,39 +50,56 @@
       "nix-command"
       "flakes"
     ];
-    auto-optimise-store = true;
     trusted-users = [
       "root"
       "martin"
     ];
 
-    # Only needed if you switch Hyprland to the upstream flake
-    # (modules/desktop.nix); harmless otherwise.
-    substituters = [ "https://hyprland.cachix.org" ];
-    trusted-public-keys = [ "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM5YPp6LD+X7tj0=" ];
+    # Keep build inputs/outputs alive for nix-direnv dev shells across GC.
+    keep-outputs = true;
+    keep-derivations = true;
   };
   nix.gc = {
     automatic = true;
     dates = "weekly";
     options = "--delete-older-than 14d";
   };
+  # Weekly nix-store --optimise; no need for auto-optimise-store on every build.
   nix.optimise.automatic = true;
 
   nixpkgs.config.allowUnfree = true;
+
+  # Run prebuilt binaries (VS Code server, npm native modules, JetBrains
+  # tooling) against the system loader instead of failing on missing /lib64.
+  programs.nix-ld.enable = true;
+
+  # Setcap dumpcap and create the "wireshark" group, instead of capturing as root.
+  programs.wireshark = {
+    enable = true;
+    package = pkgs.wireshark;
+  };
 
   # --- identity -----------------------------------------------------------
   networking.hostName = "corellia";
   networking.networkmanager.enable = true;
   networking.firewall = {
     enable = true;
-    # 22 = sshd, 6742 = OpenRGB SDK server for the Home Assistant integration.
-    # 9898 = Backrest web UI (uncomment if you reach it from another host).
-    allowedTCPPorts = [
+    # SSH and the unauthenticated OpenRGB SDK (6742) are LAN-only.
+    # 9898 = Backrest web UI (add here if you reach it from another host).
+    interfaces."enp5s0".allowedTCPPorts = [
       22
       6742
     ];
   };
-  services.openssh.enable = true;
+  services.openssh = {
+    enable = true;
+    openFirewall = false; # 22 is opened on enp5s0 above
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
 
   time.timeZone = "Australia/Sydney";
   i18n.defaultLocale = "en_AU.UTF-8";
@@ -110,8 +127,12 @@
       "openrazer"
       "moonshine"
     ];
-    # Add your own public keys here, or leave sshd key-only access to Arch.
-    # openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAA... martin@corellia" ];
+    openssh.authorizedKeys.keys = [
+      # From ~/.ssh/authorized_keys on the Arch install (1Password-backed key).
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOjmGHQL/Lxf+6DWaVRaL6cwB5lLz8zYYhLpayuhFeO3 me@martinbjeldbak.com"
+      # windows11
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJT8COxse6v5R1s66CsppcCgdhCNBQ/uPJd4f9eE2CNH windows11"
+    ];
   };
   users.mutableUsers = true;
   security.sudo.wheelNeedsPassword = true;

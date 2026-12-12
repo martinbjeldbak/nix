@@ -48,7 +48,6 @@
 
   environment.systemPackages = with pkgs; [
     # Wine / Proton
-    proton-ge-bin
     protonplus
     wine-staging
     winetricks

@@ -2,9 +2,6 @@
 # Replaces the Arch setup: nvidia-open 620 + modeset + PreserveVideoMemoryAllocations
 # + suspend/resume hooks.
 {
-  config,
-  pkgs,
-  lib,
   ...
 }:
 
@@ -18,8 +15,8 @@
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
-    # Hardware video decode in Firefox/Chromium (replaces Arch's libva-nvidia-driver).
-    extraPackages = [ pkgs.nvidia-vaapi-driver ];
+    # nvidia-vaapi-driver is added by hardware.nvidia.videoAcceleration (default
+    # true); LIBVA_DRIVER_NAME below points libva at it.
   };
   environment.sessionVariables.LIBVA_DRIVER_NAME = "nvidia";
 
@@ -32,10 +29,8 @@
     powerManagement.enable = true;
 
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    # branch defaults to "stable"; set hardware.nvidia.branch to pin another.
   };
-
-  boot.kernelParams = [ "nvidia_drm.fbdev=1" ];
 
   # CDI spec generation for podman (immich-ml CUDA container).
   hardware.nvidia-container-toolkit.enable = true;
