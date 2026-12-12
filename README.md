@@ -65,11 +65,12 @@ demand:
 `nix flake check` only evaluates the NixOS configuration shallowly, so the full
 evaluation is what catches renamed packages and bad option values.
 
-Renovate (`.renovaterc.json5`) opens weekly PRs for `flake.lock` inputs and
-the pinned GitHub Actions. Nix support is opt-in/beta in Renovate, so the
-config enables it explicitly. The Renovate app must be enabled for this
-repository. CI runs on Renovate's PRs, so the updated lock is evaluated before
-merge.
+Renovate (`.renovaterc.json5`) opens PRs in a daily early-morning window for
+`flake.lock` inputs and the pinned GitHub Actions. Nix support is opt-in/beta
+in Renovate, so the config enables it explicitly; branch-ref inputs such as
+`nixpkgs` and `home-manager` are refreshed through lock file maintenance. The
+Renovate app must be enabled for this repository. CI runs on Renovate's PRs, so
+the updated lock is evaluated before merge.
 
 A full system build is intentionally not run in CI: it compiles hundreds of
 derivations and pulls tens of GiB. Build locally with `nixos-rebuild build`.

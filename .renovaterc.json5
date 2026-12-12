@@ -11,9 +11,15 @@
   nix: {
     enabled: true,
   },
-  // nixpkgs-unstable moves constantly; one PR a week is plenty.
-  schedule: ["before 6am on monday"],
+  // nixpkgs-unstable moves constantly; once a day is plenty.
+  schedule: ["* 0-5 * * *"],
   rebaseWhen: "conflicted",
+  // Branch-ref inputs (nixpkgs, home-manager) are refreshed by lock file
+  // maintenance, which runs `nix flake update` and rewrites flake.lock.
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ["* 0-5 * * *"],
+  },
   packageRules: [
     {
       description: "Group flake inputs into one PR because they share flake.lock",
