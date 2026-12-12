@@ -1,0 +1,181 @@
+# Desktop: GDM + Hyprland (uwsm), audio, Bluetooth, printing, keyd, fonts.
+{ config, pkgs, lib, ... }:
+
+{
+  services.xserver.enable = true;
+  services.xserver.xkb = {
+    layout = "us";
+    model = "pc105";
+  };
+  services.libinput.enable = true;
+
+  # --- session -------------------------------------------------------------
+  services.displayManager.gdm.enable = true;
+  services.displayManager.defaultSession = "hyprland-uwsm";
+
+  programs.hyprland = {
+    enable = true;
+    withUWSM = true;
+    xwayland.enable = true;
+
+    # Default: Hyprland from nixpkgs-unstable (binary-cached, no compiling).
+    #
+    # To track the latest git commit instead, add to flake.nix:
+    #   inputs.hyprland.url = "github:hyprwm/Hyprland";
+    # then uncomment (see https://wiki.hypr.land/nix/installing-hyprland-on-nixos/):
+    #
+    # package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
+    # portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+  };
+
+  programs.waybar.enable = true;
+
+  xdg.portal = {
+    enable = true;
+    config.hyprland = {
+      default = [ "hyprland" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+    };
+    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+  };
+
+  # --- audio ---------------------------------------------------------------
+  services.pulseaudio.enable = false;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+    jack.enable = true;
+  };
+
+  # --- peripherals ---------------------------------------------------------
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = true;
+  };
+  services.blueman.enable = true;
+
+  services.printing.enable = true;
+  services.printing.drivers = [ pkgs.epson-escpr ];
+
+  # capslock -> esc, as in /etc/keyd/default.conf
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings.main.capslock = "esc";
+    };
+  };
+
+  # --- GNOME bits used by the apps, not the shell --------------------------
+  services.gnome.gnome-keyring.enable = true;
+  services.gvfs.enable = true;
+
+  # --- secrets / peripherals ----------------------------------------------
+  programs._1password-gui = {
+    enable = true;
+    polkitPolicyOwners = [ "martin" ];
+  };
+  programs._1password.enable = true; # CLI + shell integration
+  programs.solaar.enable = true;     # adds the Logitech udev rules
+  hardware.logitech.wireless.enable = true;
+
+
+  # --- fonts ---------------------------------------------------------------
+  fonts.packages = with pkgs; [
+    corefonts
+    font-awesome
+    nerd-fonts.jetbrains-mono
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-emoji
+  ];
+
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
+    MOZ_ENABLE_WAYLAND = "1";
+  };
+
+  environment.systemPackages = with pkgs; [
+    # Hyprland ecosystem
+    cliphist
+    grim
+    grimblast
+    hypridle
+    hyprlock
+    hyprpaper
+    hyprpicker
+    hyprshot
+    hyprsunset
+    slurp
+    swaync
+    tofi
+    waypaper
+    wl-clipboard
+    wlr-randr
+    wofi
+    xclip
+
+    # Terminals / launchers
+    ghostty
+    vicinae
+
+    # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)
+    chezmoi
+    opencode
+    polychromatic
+
+    # GNOME apps you actually use
+    baobab
+    evince
+    gnome-calculator
+    gnome-calendar
+    gnome-characters
+    gnome-clocks
+    gnome-connections
+    gnome-disk-utility
+    gnome-font-viewer
+    gnome-logs
+    gnome-maps
+    gnome-music
+    gnome-system-monitor
+    gnome-text-editor
+    gnome-weather
+    loupe
+    nautilus
+    seahorse
+    simple-scan
+    snapshot
+    sushi
+    totem
+
+    # Misc desktop
+    brightnessctl
+    dualsensectl
+    easyeffects
+    extension-manager
+    gimp
+    gnome-tweaks
+    helvum
+    libreoffice-fresh
+    mpv
+    nwg-look
+    obs-studio
+    obsidian
+    qpwgraph
+    solaar
+    tecla
+    thunderbird
+    vlc
+    xournalpp
+    yubikey-manager
+
+    # Browsers (unfree, allowed in core.nix)
+    firefox
+    google-chrome
+    microsoft-edge
+  ];
+}

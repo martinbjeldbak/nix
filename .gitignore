@@ -1,0 +1,5 @@
+result
+result-*
+*.iso
+*.iso.sha256
+.direnv/
