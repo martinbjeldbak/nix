@@ -38,6 +38,10 @@ fmt:
 fmt-check:
     nix fmt -- --check $(git ls-files '*.nix')
 
+# Install prek's pre-commit hook (once per clone)
+hooks:
+    prek install
+
 # Delete store paths older than 14 days
 gc:
     sudo nix-collect-garbage --delete-older-than 14d

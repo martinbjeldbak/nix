@@ -48,9 +48,11 @@
 
     # nix tooling
     nixd
+    nixfmt
 
     # lint / format
     markdownlint-cli2
+    prek
     prettier
     shellcheck
     shfmt

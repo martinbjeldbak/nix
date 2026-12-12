@@ -1,0 +1,17 @@
+# prek hooks — install once per clone with `just hooks` (wraps `prek install`).
+#
+# nixfmt comes from the same nixpkgs pin as the flake's `formatter`, so the
+# hook and CI always agree on formatting. `stage_fixed` stages the formatted
+# files into the pending commit instead of aborting it; manual `prek run`
+# still leaves fixes in the worktree for review.
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "nixfmt"
+name = "nixfmt"
+language = "system"
+entry = "nixfmt"
+files = '\.nix$'
+stage_fixed = true

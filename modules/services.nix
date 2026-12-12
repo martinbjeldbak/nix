@@ -6,6 +6,11 @@
   ...
 }:
 
+let
+  # Box art is versioned in the repo rather than taken from package outputs.
+  # Moonshine rejects SVG and pads these square PNGs onto its 600x801 canvas.
+  icons = ../assets/moonshine;
+in
 {
   # --- RGB ----------------------------------------------------------------
   # Replaces the root openrgb.service plus the user openrgb-server.service.
@@ -49,15 +54,9 @@
       address = "0.0.0.0";
       inhibit_sleep = true;
 
-      webserver = {
-        port = 47989;
-        port_https = 47984;
-        enable_pairing = true;
-        # WebserverConfig has no #[serde(default)]: a partial table must still
-        # spell these out. Same files/folder as on Arch, so pairings survive.
-        certificate = "$HOME/.config/moonshine/cert.pem";
-        private_key = "$HOME/.config/moonshine/key.pem";
-      };
+      # No [webserver] table: leaving it out applies the upstream defaults
+      # (ports 47989/47984, pairing on, certs in ~/.config/moonshine).
+      # A partial table would fail: WebserverConfig has no serde(default).
 
       stream = {
         port = 48010;
@@ -87,6 +86,7 @@
       application = [
         {
           title = "Steam";
+          boxart = "${icons}/steam.png";
           command = [
             (lib.getExe pkgs.steam)
             "steam://open/bigpicture"
@@ -112,6 +112,7 @@
         }
         {
           title = "ES-DE";
+          boxart = "${icons}/es-de.png";
           command = [
             (lib.getExe pkgs.es-de)
             "--no-splash"
@@ -121,22 +122,25 @@
         }
         {
           title = "RetroArch";
-          boxart = "~/Pictures/retroarch.png";
+          boxart = "${icons}/retroarch.png";
           command = [ (lib.getExe pkgs.retroarch) ];
           launch_timeout_secs = 2;
         }
         {
           title = "Dolphin";
+          boxart = "${icons}/dolphin.png";
           command = [ (lib.getExe pkgs.dolphin-emu) ];
           host_gamepads = true;
         }
         {
           title = "PCSX2";
+          boxart = "${icons}/pcsx2.png";
           command = [ (lib.getExe pkgs.pcsx2) ];
           host_gamepads = true;
         }
         {
           title = "RPCS3";
+          boxart = "${icons}/rpcs3.png";
           command = [ (lib.getExe pkgs.rpcs3) ];
           host_gamepads = true;
         }
