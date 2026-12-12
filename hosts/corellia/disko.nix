@@ -4,7 +4,7 @@
 # (nvme1n1p2, subvol=@home) live on the 980 PRO and are mounted separately
 # during install; see hosts/corellia/hardware.nix.
 #
-# Usage: see the live-ISO steps in docs/install-cheatsheet.md.
+# Usage: see the Install section of the README.
 {
   disko.devices.disk.nixos = {
     type = "disk";

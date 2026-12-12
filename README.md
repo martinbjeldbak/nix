@@ -70,9 +70,9 @@ sudo nixos-rebuild switch --flake .#corellia
 
 ## Install
 
-`docs/install-cheatsheet.md` records the live-ISO sequence: copy the repo to
-`/tmp`, let disko format only `nvme0n1`, mount the shared ESP and `/home` by
-UUID, then `nixos-install`. The short version:
+From the live ISO: copy the repo to `/tmp` (disko mounts the new root at
+`/mnt`, which would hide a repo under the shared `/home`), let disko format only
+`nvme0n1`, mount the shared ESP and `/home` by UUID, then `nixos-install`:
 
 ```bash
 nix run github:nix-community/disko/latest -- \
@@ -85,9 +85,8 @@ Before the first login, remove Arch-era user units from `~/.config/systemd/user`
 `graphical-session.target.wants` links) — they point into `/usr/lib` and will
 either dangle or race with the NixOS services.
 
-Longer notes live in `docs/`: the [install cheatsheet](docs/install-cheatsheet.md),
-[Secure Boot](docs/lanzaboote.md), [yazi](docs/yazi.md), and
-[Hyprland via Hjem](docs/hyprland-hjem.md).
+Longer notes live in `docs/`: [Secure Boot](docs/lanzaboote.md),
+[yazi](docs/yazi.md), and [Hyprland via Hjem](docs/hyprland-hjem.md).
 
 ## License
 
