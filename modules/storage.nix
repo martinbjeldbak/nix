@@ -1,8 +1,17 @@
 # Filesystems beyond root/boot/home: NAS automounts, btrfs maintenance.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
-  boot.supportedFilesystems = [ "nfs" "ntfs" "exfat" ];
+  boot.supportedFilesystems = [
+    "nfs"
+    "ntfs"
+    "exfat"
+  ];
 
   # Same NFS4 shares and options as /etc/fstab on Arch.
   fileSystems."/mnt/data" = {
@@ -72,6 +81,9 @@
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
-    fileSystems = [ "/" "/home" ];
+    fileSystems = [
+      "/"
+      "/home"
+    ];
   };
 }

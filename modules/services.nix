@@ -1,5 +1,10 @@
 # Hardware-facing services: RGB, cooling, game streaming, backups.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # --- RGB ----------------------------------------------------------------

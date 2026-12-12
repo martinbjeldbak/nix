@@ -1,6 +1,11 @@
 # Gaming parity with the tuned Arch box: sched_ext, ntsync, Steam + gamescope,
 # BBR, zram watermarks, big max_map_count.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   # udev rules for controllers / Steam hardware.
@@ -12,6 +17,8 @@
     gamescopeSession.enable = true;
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = false;
+    # Declarative Proton-GE instead of Arch's AUR build in compatibilitytools.d
+    extraCompatPackages = [ pkgs.proton-ge-bin ];
   };
   programs.gamemode.enable = true;
 
@@ -54,14 +61,12 @@
     mangohud
     gamescope
     steam-run
-    xboxdrv
 
     # Emulation
     dolphin-emu
     es-de
     pcsx2
     retroarch
-    rpcs3
     rpcs3
 
     # Streaming

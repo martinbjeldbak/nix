@@ -4,7 +4,12 @@
 # so anything home-manager symlinked into the Nix store would dangle when you
 # boot Arch (which does not mount /nix). chezmoi stays authoritative for
 # shell/compositor config until Arch is retired.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   home.username = "martin";
@@ -16,6 +21,7 @@
     atuin
     bat
     btop
+    delta
     direnv
     eza
     fastfetch
@@ -23,7 +29,6 @@
     fzf
     git
     gh
-    git-delta
     htop
     jq
     just

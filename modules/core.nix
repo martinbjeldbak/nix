@@ -1,5 +1,10 @@
 # Core system: identity, locale, users, bootloader, kernel policy, Nix hygiene.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   system.stateVersion = "26.11";
@@ -41,9 +46,15 @@
 
   # --- Nix ----------------------------------------------------------------
   nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
     auto-optimise-store = true;
-    trusted-users = [ "root" "martin" ];
+    trusted-users = [
+      "root"
+      "martin"
+    ];
 
     # Only needed if you switch Hyprland to the upstream flake
     # (modules/desktop.nix); harmless otherwise.
@@ -110,6 +121,8 @@
   services.fstrim.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
+
+  environment.localBinInPath = true; # ~/.local/bin for GUI/systemd, not just zsh
 
   # --- baseline CLI -------------------------------------------------------
   environment.systemPackages = with pkgs; [

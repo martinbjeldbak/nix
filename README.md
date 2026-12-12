@@ -1,11 +1,14 @@
 # corellia — NixOS
 
+[![CI](https://github.com/martinbjeldbak/nix/actions/workflows/ci.yaml/badge.svg)](https://github.com/martinbjeldbak/nix/actions/workflows/ci.yaml)
+
 Dual-boot NixOS for `corellia` (Ryzen 7 5800X / RTX 3080 / X570), sharing
 `/home` and the EFI system partition with the existing Arch Linux install.
 
-**Status: `nix flake check` passes** (evaluated 2026-12-12 against nixpkgs
-`a349d4b3`, home-manager `0b24159c`). Not yet installed. Device paths still
-need confirmation from `nixos-generate-config` on the installer.
+**Status: `nix flake check`, formatting, and full system evaluation pass**
+(checked 2026-12-12 against nixpkgs `a349d4b3`, home-manager `0b24159c`).
+Not yet installed. Device paths still need confirmation from
+`nixos-generate-config` on the installer.
 
 ## Layout
 
@@ -30,10 +33,15 @@ Arch stays on `nvme1n1p2` (`subvol=@`) as the fallback until parity.
 - `modules/services.nix` — OpenRGB, OpenRazer, CoolerControl, Moonshine, Backrest
 - `modules/virtualisation.nix` — rootless podman (docker CLI), libvirt
 - `home/martin.nix` — packages only; dotfiles stay in chezmoi
+- `.github/workflows/ci.yaml` — format, flake-check, and full-evaluation CI
+- `.renovaterc.json5` — Renovate updates for `flake.lock` and GitHub Actions
 
 ## Commands
 
 ```bash
+# reformat every Nix file
+nix fmt
+
 # evaluate the config without touching any disk
 nix flake check
 
@@ -44,6 +52,27 @@ nixos-rebuild build-vm --flake .#corellia
 # apply from inside the NixOS ISO, with the target mounted at /mnt
 nixos-install --flake /mnt/home/martin/Projects/corellia-nixos#corellia --root /mnt
 ```
+
+## CI
+
+`.github/workflows/ci.yaml` runs on pushes to `main`, pull requests, and on
+demand:
+
+- `nix flake check`
+- `nix fmt -- --check` (`nix fmt` fixes it)
+- a full evaluation of `nixosConfigurations.corellia`
+
+`nix flake check` only evaluates the NixOS configuration shallowly, so the full
+evaluation is what catches renamed packages and bad option values.
+
+Renovate (`.renovaterc.json5`) opens weekly PRs for `flake.lock` inputs and
+the pinned GitHub Actions. Nix support is opt-in/beta in Renovate, so the
+config enables it explicitly. The Renovate app must be enabled for this
+repository. CI runs on Renovate's PRs, so the updated lock is evaluated before
+merge.
+
+A full system build is intentionally not run in CI: it compiles hundreds of
+derivations and pulls tens of GiB. Build locally with `nixos-rebuild build`.
 
 ## Deliberate omissions
 

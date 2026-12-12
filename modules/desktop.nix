@@ -1,5 +1,10 @@
 # Desktop: GDM + Hyprland (uwsm), audio, Bluetooth, printing, keyd, fonts.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   services.xserver.enable = true;
@@ -33,7 +38,10 @@
   xdg.portal = {
     enable = true;
     config.hyprland = {
-      default = [ "hyprland" "gtk" ];
+      default = [
+        "hyprland"
+        "gtk"
+      ];
       "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
       "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
     };
@@ -48,7 +56,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
   };
 
   # --- peripherals ---------------------------------------------------------
@@ -80,9 +87,36 @@
     polkitPolicyOwners = [ "martin" ];
   };
   programs._1password.enable = true; # CLI + shell integration
-  programs.solaar.enable = true;     # adds the Logitech udev rules
+  programs.solaar.enable = true; # adds the Logitech udev rules
   hardware.logitech.wireless.enable = true;
 
+  # --- Flatpak -------------------------------------------------------------
+  # All four apps are *system*-installed on Arch (/var/lib/flatpak), so the
+  # apps themselves do not survive the switch — but their data in ~/.var/app
+  # does, because that is in the shared /home. nixpkgs' services.flatpak has no
+  # package/remote options, so a one-shot installs them idempotently.
+  services.flatpak.enable = true;
+
+  systemd.services.flatpak-corellia-apps = {
+    description = "Install corellia Flatpak apps from Flathub";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      flatpak remote-add --if-not-exists flathub \
+        https://dl.flathub.org/repo/flathub.flatpakrepo || true
+      flatpak install -y --system flathub \
+        tv.plex.PlexDesktop \
+        com.kagi.OrionGtk \
+        com.cakewallet.CakeWallet \
+        com.github.tchx84.Flatseal || true
+    '';
+  };
 
   # --- fonts ---------------------------------------------------------------
   fonts.packages = with pkgs; [
@@ -91,7 +125,7 @@
     nerd-fonts.jetbrains-mono
     noto-fonts
     noto-fonts-cjk-sans
-    noto-fonts-emoji
+    noto-fonts-color-emoji
   ];
 
   environment.sessionVariables = {
@@ -111,7 +145,7 @@
     hyprshot
     hyprsunset
     slurp
-    swaync
+    swaynotificationcenter
     tofi
     waypaper
     wl-clipboard
@@ -156,11 +190,11 @@
     brightnessctl
     dualsensectl
     easyeffects
-    extension-manager
+    gnome-extension-manager
     gimp
     gnome-tweaks
     helvum
-    libreoffice-fresh
+    libreoffice
     mpv
     nwg-look
     obs-studio

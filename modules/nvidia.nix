@@ -1,7 +1,12 @@
 # NVIDIA RTX 3080 (GA102), open kernel modules, Wayland-friendly.
 # Replaces the Arch setup: nvidia-open 620 + modeset + PreserveVideoMemoryAllocations
 # + suspend/resume hooks.
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 {
   services.xserver.videoDrivers = [ "nvidia" ];
