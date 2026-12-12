@@ -64,13 +64,16 @@ in
 
         video = {
           port = 47998;
-          fec_percentage = 10; # Arch value; upstream default is 20
+          fec_percentage = 5;
           encrypt = false;
           log_frame_spikes = false;
           rate_control = "vbr";
         };
 
-        audio.port = 48000;
+        audio = {
+          port = 48000;
+          microphone = false;
+        };
 
         control = {
           port = 47999;
@@ -161,6 +164,7 @@ in
 
       compositor = {
         hdr = false;
+        pool_size = 2;
         keyboard = {
           layout = "us";
           variant = "";

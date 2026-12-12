@@ -84,11 +84,13 @@
   networking.networkmanager.enable = true;
   networking.firewall = {
     enable = true;
-    # SSH and the unauthenticated OpenRGB SDK (6742) are LAN-only.
+    # SSH, the unauthenticated OpenRGB SDK (6742) and the OpenCode web UI
+    # (49374, password + one-time pairing link) are LAN-only.
     # 9898 = Backrest web UI (add here if you reach it from another host).
     interfaces."enp5s0".allowedTCPPorts = [
       22
       6742
+      49374
     ];
   };
   services.openssh = {

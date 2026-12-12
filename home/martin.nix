@@ -90,6 +90,15 @@
     yubikey-manager
   ];
 
+  # Polkit authentication agent. polkitd already runs system-wide, but without a
+  # session agent pkexec has nowhere to prompt: it falls back to a textual agent
+  # that needs a controlling tty, which is why root commands from a
+  # non-interactive shell failed with "No such device or address". This is a
+  # systemd user service bound to wayland.systemd.target, so it starts with the
+  # Hyprland session. It manages no dotfiles, so the packages-only rule above
+  # still holds.
+  services.hyprpolkitagent.enable = true;
+
   # Syncthing: reuses the existing identity at ~/.local/state/syncthing
   # (the module prefers that state-dir config.xml over ~/.config/syncthing).
   # overrideDevices/overrideFolders default to TRUE and would delete devices

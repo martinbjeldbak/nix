@@ -14,11 +14,31 @@
   # in GNOME Shell and a full Xorg server just to draw a login box.
   services.displayManager.regreet = {
     enable = true;
+
+    # Catppuccin Frappé GTK theme, matching the desktop (flamingo accent).
+    # The module installs it into the system profile, which the `greeter` user
+    # can read. nixpkgs' build drops the old `+default` suffix from the theme
+    # directory name, so use the short name here.
+    theme = {
+      package = pkgs.catppuccin-gtk.override {
+        accents = [ "flamingo" ];
+        variant = "frappe";
+      };
+      name = "catppuccin-frappe-flamingo-standard";
+    };
+
+    # The cursor theme itself is installed in systemPackages below.
+    cursorTheme.name = "catppuccin-frappe-mauve-cursors";
+
     settings = {
       # Skip the user/session pickers: auto-login the last user with their last
       # used session (Hyprland (uwsm-managed)) and only prompt for the password.
       # ReGreet still cancels rather than logging in if the account needs no auth.
       skip_selection = true;
+
+      # ReGreet's dark-mode switch. The theme is dark already; this also covers
+      # anything left to Adwaita (menus, tooltips, the file chooser).
+      GTK.application_prefer_dark_theme = true;
 
       # Wallpaper. The path is interpolated so the image is copied into the Nix
       # store: the greeter runs as `greeter` and cannot read 0700 home dirs.
@@ -26,13 +46,100 @@
         path = "${../assets/greeter-bg.jpg}";
         fit = "Cover";
       };
+
+      appearance.greeting_msg = "Welcome back";
+
+      # Clock pill on the top edge. One second is plenty for a minute display.
+      widget.clock = {
+        format = "%A, %H:%M";
+        resolution = "1s";
+      };
     };
-    # Minimal Frappé styling; deliberately not touching theme packages so a
-    # mismatched theme name can't leave you without a login screen.
+
+    # Catppuccin card floating over the wallpaper. ReGreet tags both the login
+    # card and the clock pill with the `background` class and gives them no IDs,
+    # so the styling is structural: card and clock are the two GtkFrames, the
+    # clock is the only one whose child is a label.
     extraCss = ''
-      window, .background {
-        background-color: #303446; /* Catppuccin Frappé base */
-        color: #c6d0f5;            /* Catppuccin Frappé text */
+      /* Catppuccin Frappé, matching the desktop's GTK theme. */
+      @define-color cc_base    #303446;
+      @define-color cc_mantle  #292c3c;
+      @define-color cc_crust   #232634;
+      @define-color cc_text    #c6d0f5;
+      @define-color cc_subtext #a5adce;
+      @define-color cc_surface #414559;
+      @define-color cc_overlay #737994;
+      @define-color cc_accent  #eebebe; /* flamingo */
+
+      /* Visible while the wallpaper loads, or if it fails to load. */
+      window.background {
+        background-color: @cc_base;
+        color: @cc_text;
+      }
+
+      frame.background {
+        background-color: alpha(@cc_mantle, 0.88);
+        border: 1px solid alpha(@cc_accent, 0.30);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px alpha(@cc_crust, 0.55);
+        padding: 8px;
+      }
+
+      label {
+        color: @cc_text;
+      }
+
+      /* "User:" / "Session:" / password prompts. */
+      frame.background > grid > label {
+        color: @cc_subtext;
+      }
+
+      /* The greeting is the first label in the card's grid. */
+      frame.background > grid > label:first-child {
+        color: @cc_accent;
+        font-size: 1.15em;
+      }
+
+      /* Clock: the card's frame holds a grid, the clock's holds a label. */
+      frame.background > label {
+        color: @cc_accent;
+        font-size: 1.25em;
+        font-weight: 500;
+        padding: 2px 12px;
+      }
+
+      entry {
+        background-color: alpha(@cc_surface, 0.85);
+        border: 1px solid @cc_overlay;
+        border-radius: 10px;
+        min-height: 36px;
+        padding: 4px 12px;
+      }
+
+      entry:focus,
+      entry:focus-within {
+        border-color: @cc_accent;
+        box-shadow: inset 0 0 0 1px @cc_accent;
+      }
+
+      entry > text > selection {
+        background-color: @cc_accent;
+        color: @cc_crust;
+      }
+
+      combobox button {
+        border-radius: 10px;
+      }
+
+      popover > contents {
+        background-color: alpha(@cc_crust, 0.97);
+        border: 1px solid @cc_surface;
+        border-radius: 12px;
+      }
+
+      popover modelbutton:hover,
+      popover modelbutton:selected {
+        background-color: alpha(@cc_accent, 0.18);
       }
     '';
   };
@@ -204,14 +311,43 @@
   hardware.logitech.wireless.enable = true;
 
   # --- fonts ---------------------------------------------------------------
-  fonts.packages = with pkgs; [
-    corefonts
-    font-awesome
-    nerd-fonts.jetbrains-mono
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-  ];
+  # defaultFonts makes plain "sans-serif"/"serif"/"monospace" requests resolve
+  # to these families instead of DejaVu; without it only apps that name a font
+  # explicitly see the packages below.
+  fonts = {
+    packages = with pkgs; [
+      corefonts
+      font-awesome
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.monaspace
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-cjk-serif
+      noto-fonts-color-emoji
+      ibm-plex
+      inter
+      source-serif
+    ];
+
+    fontconfig.defaultFonts = {
+      sansSerif = [
+        "Inter"
+        "IBM Plex Sans"
+        "Noto Sans"
+      ];
+      serif = [
+        "Source Serif 4"
+        "IBM Plex Serif"
+        "Noto Serif"
+      ];
+      monospace = [
+        "JetBrainsMono Nerd Font"
+        "IBM Plex Mono"
+        "Noto Sans Mono"
+      ];
+      emoji = [ "Noto Color Emoji" ];
+    };
+  };
 
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
@@ -243,6 +379,7 @@
     # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)
     chezmoi
     opencode
+    opencode-desktop # Electron GUI client for the same agent
     polychromatic
 
     # Misc desktop
