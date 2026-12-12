@@ -95,5 +95,3 @@ derivations and pulls tens of GiB. Build locally with `nixos-rebuild build`.
   initrd while both systems share the ESP, and Arch's `bootctl update` can
   replace the signed bootloader. Revisit after Arch is retired; see
   `docs/lanzaboote.md`.
-
-See `docs/migration-runbook.md`.

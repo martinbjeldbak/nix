@@ -1,6 +1,7 @@
 # Install cheatsheet — corellia
 
-One-screen version of `docs/migration-runbook.md`. Full detail there.
+Historical record of the Arch -> NixOS install; the migration is complete.
+Kept for the disko layout and the live-ISO sequence.
 
 Result: Windows gone, NixOS on `nvme0n1` (970 EVO Plus), Arch still bootable on
 `nvme1n1p2`, `/home` (`@home`) and the ESP (`nvme1n1p1`) shared.
