@@ -7,16 +7,29 @@
 }:
 
 {
-  services.xserver.enable = true;
-  services.xserver.xkb = {
-    layout = "us";
-    model = "pc105";
-  };
   services.libinput.enable = true;
 
   # --- session -------------------------------------------------------------
-  services.displayManager.gdm.enable = true;
-  services.displayManager.defaultSession = "hyprland-uwsm";
+  # greetd + ReGreet: Wayland greeter under cage. Replaces GDM, which dragged
+  # in GNOME Shell and a full Xorg server just to draw a login box.
+  services.displayManager.regreet = {
+    enable = true;
+    # Minimal Frappé styling; deliberately not touching theme packages so a
+    # mismatched theme name can't leave you without a login screen.
+    extraCss = ''
+      window, .background {
+        background-color: #303446; /* Catppuccin Frappé base */
+        color: #c6d0f5;            /* Catppuccin Frappé text */
+      }
+    '';
+  };
+
+  # GDM used to unlock the login keyring through its own PAM service.
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  # cage (the greeter's Wayland compositor) needs DRM access. logind normally
+  # grants it via seat ACLs, but the video group removes that as a failure mode.
+  users.users.greeter.extraGroups = [ "video" ];
 
   programs.hyprland = {
     enable = true;

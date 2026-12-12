@@ -9,6 +9,10 @@
 }:
 
 {
+  # Keep this even though Xorg is disabled: it is the supported switch that
+  # enables the hardware.nvidia module (hardware.nvidia.enabled is read-only and
+  # defaults to `elem "nvidia" services.xserver.videoDrivers`). With
+  # services.xserver.enable = false no Xorg server is pulled in or started.
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.graphics = {

@@ -27,12 +27,13 @@ Arch stays on `nvme1n1p2` (`subvol=@`) as the fallback until parity.
 - `hosts/corellia/hardware.nix` — filesystems, kernel modules, microcode
 - `modules/core.nix` — boot, kernel params, zram, sysctls, users, locale
 - `modules/nvidia.nix` — nvidia-open, modeset, suspend hooks, CDI
-- `modules/desktop.nix` — GDM + Hyprland (uwsm), audio, BT, printing, keyd
+- `modules/desktop.nix` — greetd + ReGreet login, Hyprland (uwsm), audio, BT, printing, keyd
 - `modules/gaming.nix` — Steam/gamescope, scx_lavd, ntsync, BBR, Proton
 - `modules/storage.nix` — NAS NFS automounts, btrfs scrub
 - `modules/services.nix` — OpenRGB, OpenRazer, CoolerControl, Moonshine, Backrest
 - `modules/virtualisation.nix` — rootless podman (docker CLI), libvirt
 - `home/martin.nix` — packages only; dotfiles stay in chezmoi
+- `docs/hyprland-hjem.md` — note on managing Hyprland config with Hjem
 - `.github/workflows/ci.yaml` — format, flake-check, and full-evaluation CI
 - `.renovaterc.json5` — Renovate updates for `flake.lock` and GitHub Actions
 
@@ -78,7 +79,8 @@ derivations and pulls tens of GiB. Build locally with `nixos-rebuild build`.
 ## Deliberate omissions
 
 - **No dotfile management.** Shared `/home` + Arch fallback makes home-manager
-  file management a footgun; chezmoi keeps that role.
+  file management a footgun; chezmoi keeps that role. See
+  `docs/hyprland-hjem.md` for the Hjem option for Hyprland config.
 - **No Moonshine pairing settings.** They contain client certificates.
 - **No secrets.** 1Password is the vault; no age keys or tokens in the flake.
 - **No Hyprland flake input.** nixpkgs-unstable is recent enough and is served
