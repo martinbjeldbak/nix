@@ -32,7 +32,7 @@ vm:
 
 # Format all tracked Nix files
 fmt:
-    nix fmt
+    nix fmt $(git ls-files '*.nix')
 
 # Formatting check only (same command as CI)
 fmt-check:

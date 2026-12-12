@@ -266,7 +266,11 @@
     # binary never reads it) and the wrapper unsets QT_QPA_PLATFORM, so force
     # XWayland via extraEnv, which lands after that unset. Qt then uses xcb/GLX
     # and renders fine with GPU accel enabled.
-    (plex-desktop.override { extraEnv = { QT_QPA_PLATFORM = "xcb"; }; })
+    (plex-desktop.override {
+      extraEnv = {
+        QT_QPA_PLATFORM = "xcb";
+      };
+    })
     qpwgraph
     tecla
     thunderbird
