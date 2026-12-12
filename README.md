@@ -36,6 +36,7 @@ Arch stays on `nvme1n1p2` (`subvol=@`) as the fallback until parity.
 - `home/martin.nix` — packages only; dotfiles stay in chezmoi
 - `docs/hyprland-hjem.md` — note on managing Hyprland config with Hjem
 - `docs/lanzaboote.md` — Secure Boot plan, deferred until Arch is retired
+- `docs/yazi.md` — yazi as the portal file chooser, keys, and config
 - `.github/workflows/ci.yaml` — format, flake-check, and full-evaluation CI
 - `.renovaterc.json5` — Renovate updates for `flake.lock` and GitHub Actions
 

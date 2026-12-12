@@ -75,11 +75,27 @@
         "hyprland"
         "gtk"
       ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
       "org.freedesktop.impl.portal.Secret" = [ "oo7-portal" ];
     };
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-termfilechooser
+    ];
   };
+
+  # Terminal file chooser: apps get a Ghostty window running yazi. The wrapper
+  # ships with the portal package; a user config in
+  # ~/.config/xdg-desktop-portal-termfilechooser/ overrides this one.
+  environment.etc."xdg/xdg-desktop-portal-termfilechooser/config".text = ''
+    [filechooser]
+    cmd=${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
+    default_dir=$HOME
+    env=TERMCMD=${pkgs.ghostty}/bin/ghostty -e
+    env=PATH=${pkgs.yazi}/bin:/run/current-system/sw/bin:/usr/bin:/bin
+    open_mode=suggested
+    save_mode=suggested
+  '';
 
   # --- audio ---------------------------------------------------------------
   services.pulseaudio.enable = false;
@@ -146,6 +162,8 @@
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
+    # Make GTK apps and Firefox use the portal (and therefore yazi) for file dialogs.
+    GTK_USE_PORTAL = "1";
   };
 
   environment.systemPackages = with pkgs; [
@@ -167,6 +185,7 @@
     # Terminals / launchers
     ghostty
     vicinae
+    yazi # TUI file manager; also the portal file chooser
 
     # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)
     chezmoi
