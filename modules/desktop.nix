@@ -133,12 +133,6 @@
   programs.solaar.enable = true; # adds the Logitech udev rules
   hardware.logitech.wireless.enable = true;
 
-  # --- Flatpak -------------------------------------------------------------
-  # Flatpak support for manual installs; no declarative packages right now.
-  # To manage apps declaratively later, re-add the nix-flatpak input and use
-  # services.flatpak.packages here.
-  services.flatpak.enable = true;
-
   # --- fonts ---------------------------------------------------------------
   fonts.packages = with pkgs; [
     corefonts
