@@ -19,6 +19,10 @@
       enable = true;
       configurationLimit = 4;
       consoleMode = "keep";
+
+      # Without this anyone standing at the boot menu can add init=/bin/sh and
+      # walk away with a root shell. Recovery is still a live ISO away.
+      editor = false;
     };
     timeout = 5;
   };
@@ -67,6 +71,10 @@
   # Weekly nix-store --optimise; no need for auto-optimise-store on every build.
   nix.optimise.automatic = true;
 
+  # Systemd's default is 10% of the filesystem (up to 4 GiB). This box journals
+  # ~80 MB, so a flat 1 GiB keeps weeks of history without letting /var grow.
+  services.journald.settings.Journal.SystemMaxUse = "1G";
+
   nixpkgs.config.allowUnfree = true;
 
   # Run prebuilt binaries (VS Code server, npm native modules, JetBrains
@@ -82,11 +90,23 @@
   # --- identity -----------------------------------------------------------
   networking.hostName = "corellia";
   networking.networkmanager.enable = true;
+
+  # corellia has no wireless card (only enp5s0 + lo). NetworkManager's NixOS
+  # module still forces networking.wireless.enable = true to run a
+  # dbus-controlled wpa_supplicant, so without this override a WPA supplicant
+  # sits in multi-user.target doing nothing. mkForce is required because that
+  # assignment is not a mkDefault.
+  networking.wireless.enable = lib.mkForce false;
   networking.firewall = {
     enable = true;
     # SSH, the unauthenticated OpenRGB SDK (6742) and the OpenCode web UI
     # (49374, password + one-time pairing link) are LAN-only.
     # 9898 = Backrest web UI (add here if you reach it from another host).
+    #
+    # Scoped to the onboard NIC's predictable name rather than opened on every
+    # interface, because the X570 AORUS ELITE has no WiFi and enp5s0 is the only
+    # way in. If that ever changes (USB/PCIe Ethernet, a renamed NIC), add the
+    # new interface here: these ports close silently otherwise.
     interfaces."enp5s0".allowedTCPPorts = [
       22
       6742
@@ -147,9 +167,20 @@
   programs.zsh.enable = true;
 
   security.apparmor.enable = true;
+
+  # Firmware updates for the board's NVMe/SSD/embedded controllers over LVFS.
+  services.fwupd.enable = true;
+
   services.fstrim.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
+
+  # Noctalia's power-profile widget/OSD needs a profile daemon; without it the
+  # control center shows no profile. PPD drives the amd_pstate=active driver
+  # already set on the kernel command line, and does not conflict with
+  # scx-loader (sched_ext). `services.tuned` would be the alternative, but the
+  # two are mutually exclusive and scx_lavd already covers the scheduler side.
+  services.power-profiles-daemon.enable = true;
 
   environment.localBinInPath = true; # ~/.local/bin for GUI/systemd, not just zsh
 

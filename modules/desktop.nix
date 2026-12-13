@@ -12,144 +12,45 @@
   # --- session -------------------------------------------------------------
   # greetd + ReGreet: Wayland greeter under cage. Replaces GDM, which dragged
   # in GNOME Shell and a full Xorg server just to draw a login box.
-  services.displayManager.regreet = {
+  # --- session -------------------------------------------------------------
+  # Noctalia Greeter: greetd + a minimal greeter that matches the shell's look.
+  # Replaces ReGreet, which meant greetd + cage + a Catppuccin GTK theme + ~80
+  # lines of hand-written CSS that had to be kept in sync with the desktop by
+  # hand. Rebuilds without a running greeter fall back to a TTY.
+  services.displayManager.noctalia-greeter = {
     enable = true;
 
-    # Catppuccin Frappé GTK theme, matching the desktop (flamingo accent).
-    # The module installs it into the system profile, which the `greeter` user
-    # can read. nixpkgs' build drops the old `+default` suffix from the theme
-    # directory name, so use the short name here.
-    theme = {
-      package = pkgs.catppuccin-gtk.override {
-        accents = [ "flamingo" ];
-        variant = "frappe";
-      };
-      name = "catppuccin-frappe-flamingo-standard";
-    };
-
-    # The cursor theme itself is installed in systemPackages below.
-    cursorTheme.name = "catppuccin-frappe-mauve-cursors";
+    # Let the shell push its wallpaper and palette to the greeter without a
+    # polkit prompt. This sync is appearance-only: it cannot change the session
+    # command, so it cannot be used to run anything as the greeter.
+    passwordlessSyncUsers = [ "martin" ];
 
     settings = {
-      # Skip the user/session pickers: auto-login the last user with their last
-      # used session (Hyprland (uwsm-managed)) and only prompt for the password.
-      # ReGreet still cancels rather than logging in if the account needs no auth.
-      skip_selection = true;
-
-      # ReGreet's dark-mode switch. The theme is dark already; this also covers
-      # anything left to Adwaita (menus, tooltips, the file chooser).
-      GTK.application_prefer_dark_theme = true;
-
-      # Wallpaper. The path is interpolated so the image is copied into the Nix
-      # store: the greeter runs as `greeter` and cannot read 0700 home dirs.
-      background = {
-        path = "${../assets/greeter-bg.jpg}";
-        fit = "Cover";
-      };
-
-      appearance.greeting_msg = "Welcome back";
-
-      # Clock pill on the top edge. One second is plenty for a minute display.
-      widget.clock = {
-        format = "%A, %H:%M";
-        resolution = "1s";
-      };
+      # Matches XCURSOR_SIZE=28 in ~/.config/uwsm/env (chezmoi-managed) and the
+      # GTK settings, so the pointer does not change size at login.
+      cursor.size = 28;
+      # Hyprland's input.kb_layout is "us" only on purpose (hyprland.lua), so the
+      # greeter offers the same single layout. Add ",dk" here and in Hyprland if
+      # that ever changes; the two used to disagree.
+      keyboard.layout = "us";
     };
 
-    # Catppuccin card floating over the wallpaper. ReGreet tags both the login
-    # card and the clock pill with the `background` class and gives them no IDs,
-    # so the styling is structural: card and clock are the two GtkFrames, the
-    # clock is the only one whose child is a label.
-    extraCss = ''
-      /* Catppuccin Frappé, matching the desktop's GTK theme. */
-      @define-color cc_base    #303446;
-      @define-color cc_mantle  #292c3c;
-      @define-color cc_crust   #232634;
-      @define-color cc_text    #c6d0f5;
-      @define-color cc_subtext #a5adce;
-      @define-color cc_surface #414559;
-      @define-color cc_overlay #737994;
-      @define-color cc_accent  #eebebe; /* flamingo */
-
-      /* Visible while the wallpaper loads, or if it fails to load. */
-      window.background {
-        background-color: @cc_base;
-        color: @cc_text;
-      }
-
-      frame.background {
-        background-color: alpha(@cc_mantle, 0.88);
-        border: 1px solid alpha(@cc_accent, 0.30);
-        border-radius: 16px;
-        box-shadow: 0 8px 32px alpha(@cc_crust, 0.55);
-        padding: 8px;
-      }
-
-      label {
-        color: @cc_text;
-      }
-
-      /* "User:" / "Session:" / password prompts. */
-      frame.background > grid > label {
-        color: @cc_subtext;
-      }
-
-      /* The greeting is the first label in the card's grid. */
-      frame.background > grid > label:first-child {
-        color: @cc_accent;
-        font-size: 1.15em;
-      }
-
-      /* Clock: the card's frame holds a grid, the clock's holds a label. */
-      frame.background > label {
-        color: @cc_accent;
-        font-size: 1.25em;
-        font-weight: 500;
-        padding: 2px 12px;
-      }
-
-      entry {
-        background-color: alpha(@cc_surface, 0.85);
-        border: 1px solid @cc_overlay;
-        border-radius: 10px;
-        min-height: 36px;
-        padding: 4px 12px;
-      }
-
-      entry:focus,
-      entry:focus-within {
-        border-color: @cc_accent;
-        box-shadow: inset 0 0 0 1px @cc_accent;
-      }
-
-      entry > text > selection {
-        background-color: @cc_accent;
-        color: @cc_crust;
-      }
-
-      combobox button {
-        border-radius: 10px;
-      }
-
-      popover > contents {
-        background-color: alpha(@cc_crust, 0.97);
-        border: 1px solid @cc_surface;
-        border-radius: 12px;
-      }
-
-      popover modelbutton:hover,
-      popover modelbutton:selected {
-        background-color: alpha(@cc_accent, 0.18);
-      }
-    '';
+    # The greeter is a native Wayland compositor, so it needs DRM access; the
+    # video group removes seat-ACL failures as a mode. Cursor theme matches the
+    # desktop's (named in the GTK settings and ~/.config/uwsm/env).
+    cursorTheme = {
+      package = pkgs.catppuccin-cursors.frappeMauve;
+      name = "catppuccin-frappe-mauve-cursors";
+    };
   };
 
-  # oo7's NixOS module only hooks the `login` PAM service. greetd/ReGreet
-  # authenticates through its own service, so wire the unlock up here too.
+  # oo7's NixOS module only hooks the `login` PAM service. greetd authenticates
+  # through its own service, so wire the unlock up here too.
   security.pam.services.greetd.oo7.enable = true;
 
-  # cage (the greeter's Wayland compositor) needs DRM access. logind normally
-  # grants it via seat ACLs, but the video group removes that as a failure mode.
+  # The greeter runs its own Wayland compositor and needs DRM access. logind
+  # normally grants it via seat ACLs, but the video group removes that as a
+  # failure mode. greetd creates this account; we only add the group.
   users.users.greeter.extraGroups = [ "video" ];
 
   programs.hyprland = {
@@ -167,70 +68,51 @@
     # portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
   };
 
-  programs.waybar.enable = true;
+  # Waybar retired: Noctalia draws the bar (see the noctalia.service unit).
+  # Set back to true, plus re-add the swaync/hyprpaper units from git, to revert.
+  programs.waybar.enable = false;
 
-  # Session daemons that Arch started from its packages' user units.
-  services.hypridle.enable = true;
+  # Idle handling moved to Noctalia ([idle.behavior.*] in its config.toml),
+  # which also owns the lock screen that hypridle used to call hyprlock for.
+  services.hypridle.enable = false;
 
-  systemd.user.services.hyprpaper = {
-    description = "Hyprpaper";
-    documentation = [ "https://wiki.hypr.land/Hypr-Ecosystem/hyprpaper/" ];
-    wantedBy = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    requires = [ "graphical-session.target" ];
+  # Noctalia is the whole shell now: bar, launcher, notifications, wallpaper,
+  # lock screen, idle, clipboard, OSDs and the palette generator. Started as a
+  # Type=notify user unit rather than from hyprland.lua, which is what upstream
+  # recommends for uwsm-managed Hyprland: the session target only becomes ready
+  # once Noctalia is listening, so XDG autostart apps can register with the
+  # systray instead of racing it.
+  systemd.user.services.noctalia = {
+    description = "Noctalia Wayland shell";
+    documentation = [ "https://docs.noctalia.dev" ];
     partOf = [ "graphical-session.target" ];
-    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+    before = [ "graphical-session.target" ];
+    # uwsm exports WAYLAND_DISPLAY and friends here, i.e. the compositor is up.
+    after = [ "wayland-session-waitenv.service" ];
+    wantedBy = [ "wayland-session@hyprland.desktop.target" ];
     serviceConfig = {
-      ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
-      Restart = "on-failure";
-      Slice = "session.slice";
-    };
-  };
-
-  systemd.user.services.swaync = {
-    description = "SwayNC notification daemon";
-    documentation = [ "https://github.com/ErikReider/SwayNotificationCenter" ];
-    wantedBy = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
-    serviceConfig = {
-      Type = "dbus";
-      BusName = "org.freedesktop.Notifications";
-      ExecStart = "${pkgs.swaynotificationcenter}/bin/swaync";
-      ExecReload = "${pkgs.swaynotificationcenter}/bin/swaync-client --reload-config";
+      Type = "notify";
+      ExecStart = "${pkgs.noctalia}/bin/noctalia";
       Restart = "on-failure";
     };
-  };
-
-  # Vicinae runs as a session daemon; both `vicinae toggle` and `vicinae dmenu`
-  # talk to it. The package ships this unit, but NixOS only auto-links system
-  # units, so define the user unit here and start it with the session.
-  systemd.user.services.vicinae = {
-    description = "Vicinae Launcher Daemon";
-    documentation = [ "https://docs.vicinae.com" ];
-    wantedBy = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    requires = [ "dbus.socket" ];
-    partOf = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.vicinae}/bin/vicinae server --replace";
-      ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
-      Restart = "always";
-      RestartSec = 60;
-      KillMode = "process";
-    };
-    # Units get coreutils/findutils/grep/sed/systemd on PATH only, but this
-    # daemon launches whatever the .desktop entries say, and nearly every
-    # Exec= in /run/current-system/sw/share/applications is a bare name
-    # ("blueman-manager", "thunderbird"). Without the profile dirs every
-    # launch died with "execve: No such file or directory".
+    # Apps launched from Noctalia inherit this environment; without a PATH that
+    # includes the system profile, bare-name Exec= lines fail to spawn (same
+    # reason the Vicinae unit needed it).
     environment.PATH = lib.mkForce (
       "/run/current-system/sw/bin"
       + ":/etc/profiles/per-user/${config.users.users.martin.name}/bin"
       + ":${config.users.users.martin.home}/.local/bin"
     );
   };
+
+  # Retired in favour of Noctalia. The units were deleted from this file (see
+  # git history) and the packages are still installed for one cycle so any
+  # single piece can be re-enabled without a reinstall:
+  #   hyprpaper.service  -> [wallpaper] + [wallpaper.automation]
+  #   swaync.service     -> [notification] enable_daemon
+  #   matugen-wallpaper  -> [theme] source = "wallpaper" + [theme.templates]
+  #   vicinae.service    -> [shell.launcher], bound with `noctalia msg`
+  #   hypridle + hyprlock-> [idle.behavior.*] + [lockscreen]
 
   xdg.portal = {
     enable = true;
@@ -358,22 +240,19 @@
 
   environment.systemPackages = with pkgs; [
     # Hyprland ecosystem
-    cliphist
-    grimblast # maintained screenshot helper (output/active/area)
-    hyprlock
-    hyprpaper
-    hyprpicker
-    hyprshutdown
-    hyprsunset
-    swaynotificationcenter
-    waypaper
+    # Noctalia replaced: hyprlock, hyprpaper, swaync, matugen, waypaper,
+    # cliphist, grimblast (screenshots), hyprsunset (night light),
+    # hyprshutdown (session menu) and hyprpicker (color pick).
+    # The shell itself: bar, launcher, notifications, wallpaper, lock, idle,
+    # OSD, clipboard and the palette. Installed by home-manager
+    # (programs.noctalia) into the per-user profile; the unit below runs that
+    # same pkgs.noctalia build, so it is deliberately not duplicated here.
     wl-clipboard
     wlr-randr
-    xclip
 
     # Terminals / launchers
     ghostty
-    vicinae
+    luciole # native Wayland file manager; picks colours from the Noctalia palette
     yazi # TUI file manager; also the portal file chooser
 
     # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)

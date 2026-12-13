@@ -14,9 +14,10 @@ in
 {
   # --- RGB ----------------------------------------------------------------
   # Replaces the root openrgb.service plus the user openrgb-server.service.
-  # NOTE: the NixOS module runs as root with state in /var/lib/OpenRGB.
-  # Copy ~/.config/OpenRGB/profiles/*.orp there after first boot, then set
-  # startupProfile = "cc-frappe.orp" below if you want a default scene.
+  # NOTE: the NixOS module runs as root with state in /var/lib/OpenRGB. The
+  # Arch profiles were copied to /var/lib/OpenRGB/profiles/ (OpenRGB.json sits
+  # next to them), so the A1 comes up in the Catppuccin scene instead of its
+  # firmware rainbow until Home Assistant or a profile select takes over.
   services.hardware.openrgb = {
     enable = true;
     motherboard = "amd";
@@ -24,7 +25,10 @@ in
       host = "0.0.0.0"; # Home Assistant's OpenRGB integration connects remotely
       port = 6742;
     };
-    # startupProfile = "cc-frappe.orp";
+
+    # Bare profile name, no extension: OpenRGB 1.1 appends ".json" itself in
+    # ReadProfileJSON(), so "cc-frappe.json" would look for cc-frappe.json.json.
+    startupProfile = "cc-frappe";
   };
 
   hardware.openrazer = {
@@ -66,7 +70,7 @@ in
           port = 47998;
           fec_percentage = 5;
           encrypt = false;
-          log_frame_spikes = false;
+          log_frame_spikes = true;
           rate_control = "vbr";
         };
 
