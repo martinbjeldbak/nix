@@ -40,13 +40,31 @@
     "amd_pstate=active"
   ];
 
-  # Same zram shape as the current Arch box: 25% of RAM, zstd.
+  # zstd zram (both the algorithm and the 50%-of-RAM cap are nixpkgs defaults,
+  # so only the priority is set here). The Arch box used 25%, which overflowed
+  # past ~6.5G of parked pages — at which point the kernel evicts page cache
+  # (i.e. game assets) instead. priority 100 keeps zram ahead of the on-disk
+  # swap file, whose default priority would otherwise outrank zram's default 5.
   zramSwap = {
     enable = true;
-    algorithm = "zstd";
-    memoryPercent = 25;
     priority = 100;
   };
+
+  # On-disk overflow tier, deliberately lower priority than zram (100) so the
+  # kernel only reaches for it once the compressed pool is genuinely full
+  # instead of evicting page cache (game assets) under pressure.
+  # nixpkgs detects the btrfs parent and creates the file with
+  # `btrfs filesystem mkswapfile` (preallocated + NOCOW, as btrfs requires).
+  # Kept at / rather than /var/lib/swap so the parent directory always exists:
+  # the generated mkswap unit has DefaultDependencies=no, so it would race
+  # systemd-tmpfiles-setup if it needed a directory created there.
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 8192; # MiB
+      priority = 10;
+    }
+  ];
 
   # --- Nix ----------------------------------------------------------------
   nix.settings = {

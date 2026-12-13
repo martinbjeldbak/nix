@@ -107,7 +107,7 @@
     ];
   };
 
-  swapDevices = [ ];
+  # Swap is declared in modules/core.nix (zram in RAM + /swapfile on root).
 
   hardware.cpu.amd.updateMicrocode = true;
   hardware.enableRedistributableFirmware = true;

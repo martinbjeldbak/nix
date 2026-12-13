@@ -86,7 +86,8 @@ Before the first login, remove Arch-era user units from `~/.config/systemd/user`
 either dangle or race with the NixOS services.
 
 Longer notes live in `docs/`: [Secure Boot](docs/lanzaboote.md),
-[yazi](docs/yazi.md), [Hyprland via Hjem](docs/hyprland-hjem.md), and
+[yazi](docs/yazi.md), [keybinds](docs/keybinds.md),
+[Hyprland via Hjem](docs/hyprland-hjem.md), and
 [retiring Arch](docs/retire-arch.md) — the prerequisite for the first and last.
 
 ## License

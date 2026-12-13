@@ -46,6 +46,15 @@ interval_seconds = 1800
 order            = "random"
 recursive        = false
 
+# ── Dock: running apps without a layout cost ─────────────────────────────────
+# enabled and smart_auto_hide are chosen in the GUI (state settings.toml): the
+# dock hides while the workspace has windows and comes back when it is empty.
+# reserve_space = false stops a hidden dock from keeping a 76px exclusive zone
+# at the bottom, so windows reach the screen edge (plus gaps_out) and the dock
+# overlays them when it reveals instead of pushing them up.
+[dock]
+reserve_space = false
+
 # ── Bar: glanceable state only ───────────────────────────────────────────────
 # Deliberately NOT a Waybar port. Anything that already has an OSD (volume,
 # brightness) or its own panel (clipboard, session) is off the bar. What stays
@@ -123,6 +132,13 @@ annotate          = false
 format            = "png"
 
 # ── OSD: corellia has no wireless card (ethernet only) ──────────────────────
+# A vertical gauge on the right edge: taller sliders for volume, brightness and
+# keyboard backlight, clear of the top bar on the 21:9. Text-only popups (media,
+# lock keys, toggles) stay horizontal at `position`.
+[osd]
+orientation       = "vertical"
+position_vertical = "center_right"
+
 # Keeps Noctalia from emitting a Wi-Fi OSD for a toggle that does nothing.
 [osd.kinds]
 wifi = false

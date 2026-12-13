@@ -122,27 +122,22 @@
         "hyprland"
         "gtk"
       ];
-      "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
+      # Luciole (Noctalia's file manager) draws the Open/Save dialogs in the
+      # session itself; gtk stays as the fallback if the backend is missing.
+      "org.freedesktop.impl.portal.FileChooser" = [
+        "luciole"
+        "gtk"
+      ];
       "org.freedesktop.impl.portal.Secret" = [ "oo7-portal" ];
     };
     extraPortals = [
       pkgs.xdg-desktop-portal-gtk
-      pkgs.xdg-desktop-portal-termfilechooser
+      # Registers share/xdg-desktop-portal/portals/luciole.portal so the
+      # frontend can find the backend. Being in systemPackages is not enough:
+      # the portal service only scans extraPortals.
+      pkgs.luciole
     ];
   };
-
-  # Terminal file chooser: apps get a Ghostty window running yazi. The wrapper
-  # ships with the portal package; a user config in
-  # ~/.config/xdg-desktop-portal-termfilechooser/ overrides this one.
-  environment.etc."xdg/xdg-desktop-portal-termfilechooser/config".text = ''
-    [filechooser]
-    cmd=${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
-    default_dir=$HOME
-    env=TERMCMD=${pkgs.ghostty}/bin/ghostty -e
-    env=PATH=${pkgs.yazi}/bin:/run/current-system/sw/bin:/usr/bin:/bin
-    open_mode=suggested
-    save_mode=suggested
-  '';
 
   # --- audio ---------------------------------------------------------------
   services.pulseaudio.enable = false;
@@ -234,7 +229,8 @@
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
     MOZ_ENABLE_WAYLAND = "1";
-    # Make GTK apps and Firefox use the portal (and therefore yazi) for file dialogs.
+    # Make GTK apps and Firefox use the portal (and therefore Luciole's picker)
+    # for file dialogs.
     GTK_USE_PORTAL = "1";
   };
 
@@ -252,8 +248,8 @@
 
     # Terminals / launchers
     ghostty
-    luciole # native Wayland file manager; picks colours from the Noctalia palette
-    yazi # TUI file manager; also the portal file chooser
+    luciole # native Wayland file manager; also the portal Open/Save dialog
+    yazi # TUI file manager (the portal picker is Luciole now, not this)
 
     # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)
     chezmoi
