@@ -18,19 +18,19 @@
     systemd-boot = {
       enable = true;
       configurationLimit = 4;
-      consoleMode = "keep";
 
-      # Without this anyone standing at the boot menu can add init=/bin/sh and
-      # walk away with a root shell. Recovery is still a live ISO away.
+      # NixOS defaults this to true: without it anyone standing at the boot menu
+      # can add init=/bin/sh and walk away with a root shell. Recovery is still
+      # a live ISO away.
       editor = false;
     };
-    timeout = 5;
   };
 
-  # Default kernel is the lowest-risk choice with nvidia-open (nvidia's module
-  # can lag behind linuxPackages_latest). Switch to linuxPackages_latest if you
-  # want newer graphics stack and are willing to debug the occasional mismatch.
-  boot.kernelPackages = pkgs.linuxPackages;
+  # boot.kernelPackages is left at the NixOS default (pkgs.linuxPackages): the
+  # lowest-risk choice with nvidia-open, whose module can lag behind
+  # linuxPackages_latest. Set boot.kernelPackages = pkgs.linuxPackages_latest
+  # if you want the newer graphics stack and are willing to debug the
+  # occasional mismatch.
 
   boot.kernelParams = [
     "zswap.enabled=0"
@@ -116,7 +116,6 @@
   # assignment is not a mkDefault.
   networking.wireless.enable = lib.mkForce false;
   networking.firewall = {
-    enable = true;
     # SSH, the unauthenticated OpenRGB SDK (6742) and the OpenCode web UI
     # (49374, password + one-time pairing link) are LAN-only.
     # 9898 = Backrest web UI (add here if you reach it from another host).
@@ -148,7 +147,6 @@
     LC_MONETARY = "en_AU.UTF-8";
     LC_MEASUREMENT = "en_AU.UTF-8";
   };
-  console.keyMap = "us";
 
   # --- users --------------------------------------------------------------
   users.users.martin = {
@@ -174,13 +172,10 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJT8COxse6v5R1s66CsppcCgdhCNBQ/uPJd4f9eE2CNH windows11"
     ];
   };
-  users.mutableUsers = true;
 
-  # Memory-safe sudo implementation; replaces security.sudo.
-  security.sudo-rs = {
-    enable = true;
-    wheelNeedsPassword = true;
-  };
+  # Memory-safe sudo implementation; replaces security.sudo. wheelNeedsPassword
+  # and users.mutableUsers both default to true, so neither is set explicitly.
+  security.sudo-rs.enable = true;
 
   programs.zsh.enable = true;
 
@@ -189,7 +184,6 @@
   # Firmware updates for the board's NVMe/SSD/embedded controllers over LVFS.
   services.fwupd.enable = true;
 
-  services.fstrim.enable = true;
   services.udisks2.enable = true;
   services.upower.enable = true;
 

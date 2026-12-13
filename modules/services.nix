@@ -20,7 +20,6 @@ in
   # firmware rainbow until Home Assistant or a profile select takes over.
   services.hardware.openrgb = {
     enable = true;
-    motherboard = "amd";
     server = {
       host = "0.0.0.0"; # Home Assistant's OpenRGB integration connects remotely
       port = 6742;
@@ -202,6 +201,5 @@ in
   services.avahi = {
     enable = true;
     nssmdns4 = true;
-    openFirewall = true;
   };
 }

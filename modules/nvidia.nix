@@ -22,13 +22,11 @@
 
   hardware.nvidia = {
     open = true;
-    modesetting.enable = true;
 
     # Adds nvidia.NVreg_PreserveVideoMemoryAllocations=1 and enables
     # nvidia-suspend/resume/hibernate — the thing that was missing on Arch.
     powerManagement.enable = true;
 
-    nvidiaSettings = true;
     # branch defaults to "stable"; set hardware.nvidia.branch to pin another.
   };
 

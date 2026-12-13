@@ -16,7 +16,6 @@
     enable = true;
     gamescopeSession.enable = true;
     remotePlay.openFirewall = true;
-    dedicatedServer.openFirewall = false;
     # Declarative Proton-GE instead of Arch's AUR build in compatibilitytools.d
     extraCompatPackages = [ pkgs.proton-ge-bin ];
   };

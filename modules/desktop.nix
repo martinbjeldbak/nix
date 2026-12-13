@@ -56,7 +56,6 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-    xwayland.enable = true;
 
     # Default: Hyprland from nixpkgs-unstable (binary-cached, no compiling).
     #
@@ -69,12 +68,13 @@
   };
 
   # Waybar retired: Noctalia draws the bar (see the noctalia.service unit).
-  # Set back to true, plus re-add the swaync/hyprpaper units from git, to revert.
-  programs.waybar.enable = false;
-
+  # Hypridle is gone too (see below). Neither is enabled anywhere, and NixOS
+  # defaults both off, so there are no `= false` lines to keep. To revert, add
+  # programs.waybar.enable / services.hypridle.enable back here plus the
+  # swaync/hyprpaper units from git history.
+  #
   # Idle handling moved to Noctalia ([idle.behavior.*] in its config.toml),
   # which also owns the lock screen that hypridle used to call hyprlock for.
-  services.hypridle.enable = false;
 
   # Noctalia is the whole shell now: bar, launcher, notifications, wallpaper,
   # lock screen, idle, clipboard, OSDs and the palette generator. Started as a
@@ -140,7 +140,8 @@
   };
 
   # --- audio ---------------------------------------------------------------
-  services.pulseaudio.enable = false;
+  # PipeWire replaces PulseAudio entirely; services.pulseaudio is left unset
+  # because it already defaults to false.
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
@@ -152,7 +153,6 @@
   # --- peripherals ---------------------------------------------------------
   hardware.bluetooth = {
     enable = true;
-    powerOnBoot = true;
   };
   services.blueman.enable = true;
 
