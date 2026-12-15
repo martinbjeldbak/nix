@@ -1,0 +1,16 @@
+# NVIDIA GPU support 
+export LIBVA_DRIVER_NAME=nvidia
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+export XDG_SESSION_TYPE=wayland
+export GBM_BACKEND=nvidia-drm
+
+## toolkit-specific scale
+export GDK_SCALE=1
+
+# Cursors
+export XCURSOR_SIZE=24
+export HYPRCURSOR_SIZE=24
+
+# https://wiki.hyprland.org/Nvidia/#va-api-hardware-video-acceleration
+export NVD_BACKEND=direct

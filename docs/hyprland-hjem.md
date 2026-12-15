@@ -1,46 +1,69 @@
-# Hyprland config via Hjem
+# Hjem
 
-Status: idea, not implemented. Upstream guide:
+Status: **in use** — chezmoi was replaced by Hjem in December 2026, once Arch
+was retired and store symlinks under `$HOME` could no longer dangle. That
+constraint was the only thing keeping dotfiles out of the store: while Arch
+shared `/home` it booted without `/nix`, so every store symlink dangled there.
+Upstream guide:
 <https://wiki.hypr.land/nix/configuring-hyprland-with-hjem/>
 
-Hjem is a home-directory module system (an alternative to home-manager) that
-can deploy files under `~/.config` from the Nix config. For Hyprland, that
-means `~/.config/hypr/hyprland.lua` can be generated inline or sourced from
-this repo.
+Hjem is a home-directory module system: an alternative to home-manager that
+manages files and packages for a user, without home-manager's `programs.*`
+option modules. It is wired up in `flake.nix` via `hjem.nixosModules.default`,
+and the user is declared in `home/martin.nix`.
 
-## From the guide
+## Layout
 
-- Inline with Nix string interpolation:
+| Path | Contents |
+|---|---|
+| `home/files/` | plain files mirroring `$HOME`, including `.zshrc`, `.ssh/config` and `.config/hypr/hyprland.lua` |
+| `home/externals.nix` | pinned `fetchFromGitHub` derivations for the theme archives chezmoi downloaded and for the tmux plugins |
+| `home/martin.nix` | the `hjem.users.martin` module: packages, the file tree, per-file theme links |
+| `home/noctalia/` | Noctalia's `config.toml` and palette template, linked into `~/.config/noctalia` |
 
-  ```nix
-  hjem.users.martin.xdg.config.files."hypr/hyprland.lua".text = /* lua */ ''
-    local monitor1 = "${config.custom.host.monitors."1"}"
-    -- ...
-  '';
-  ```
+Editing a dotfile is the same as before: edit the file in `home/files`, then
+`just switch`.
 
-- Source an existing file instead (no interpolation):
+## Where this differs from the guide
 
-  ```nix
-  hjem.users.martin.xdg.config.files."hypr/hyprland.lua".source =
-    ./hypr/hyprland.lua;
-  ```
+- **The compositor config is a plain source, not inline text.** `hyprland.lua`
+  is linked verbatim, so it stays a normal editable file rather than a Nix
+  string with interpolation. Monitor descriptions and modes are literals in
+  that file; there is no `custom.host.monitors` option.
+- **Files are linked individually, never as directories.** `linkTree` in
+  `home/martin.nix` walks `home/files` and emits one entry per file. A
+  directory link would be read-only, and several managed directories are
+  written at runtime — Noctalia generates `~/.config/hypr/themes/noctalia.lua`,
+  which is why `~/.config/hypr/themes` must stay a real directory with only the
+  four Catppuccin palettes linked into it.
+- **Theme trees that nothing writes to are directory links.** bat, btop, atuin,
+  alacritty and delta are read-only by nature, and so are the tmux plugins, so
+  those are symlinked as whole directories. `tmux.conf` runs each plugin's entry
+  script from its link; the plugin manager is gone, so `prefix + I` and
+  `prefix + U` do nothing and a plugin update is a revision bump in
+  `home/externals.nix`.
+- **No `hjem-impure`.** Dotfiles are edited in this repo and activated with
+  `just switch`; there is no writable-symlink shim to forget to copy back.
+  `hjem-impure` remains an option if live-editing configs becomes worth it.
 
-- Split it into `rules.lua`, `keybinds.lua`, `animations.lua`, etc. and source
-  each one.
-- Linking a whole directory makes it read-only. `findFiles.nix`
-  (<https://github.com/Michael-C-Buckley/findFiles.nix>) links the files inside
-  it recursively instead.
-- For iteration, `hjem-impure`
-  (<https://github.com/Rexcrazy804/hjem-impure>) replaces the Hjem symlinks with
-  writable files so you can edit and reload without rebuilding. Those edits are
-  lost on the next `nixos-rebuild switch` or reboot, so copy them back into the
-  repo.
+## What replaced what
 
-## Caveat for corellia
+| chezmoi | Here |
+|---|---|
+| `.chezmoiexternal.toml` archives (catppuccin themes, tpm) and the tmux plugins tpm cloned | `home/externals.nix`, pinned by revision and hash; tpm itself is no longer used |
+| `.tmpl` templates (`.zshrc`, git config, ssh config) | rendered once for Linux with `work_laptop = false`, stored as static files |
+| `run_onchange_bat-rebuild-cache.sh.tmp` | run `bat cache --build` by hand after changing bat themes |
+| `private_*` 0600 permissions | store symlinks (world-readable); none of the ported files held secrets |
+| Arch-era units in `dot_config/systemd` | dropped — NixOS owns audio and Sunshine |
 
-`/home` is shared with Arch, and Arch does not mount `/nix`. Hjem, like
-home-manager, would leave dangling symlinks in `~/.config/hypr` when booting
-Arch. chezmoi owns dotfiles today for exactly this reason. Resolve that first
-(e.g. only adopt Hjem after Arch is retired, or use a strategy that does not
-point into the Nix store) before moving the Hyprland config to Hjem.
+## Things to know
+
+- `clobberFiles = true`, so the first activation replaced chezmoi's real files
+  with store symlinks. The old chezmoi source remains at
+  `~/.local/share/chezmoi` as a recovery copy; `chezmoi apply` must not be run,
+  as it would fight Hjem over the same paths.
+- Noctalia's `config.toml` is no longer validated at build time (home-manager's
+  `programs.noctalia` used to run `noctalia config validate`). Run
+  `noctalia config validate` after editing it.
+- Adding a file means dropping it in `home/files` — the linker picks it up on
+  the next build, with no entry to write by hand.

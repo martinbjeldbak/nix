@@ -3,8 +3,10 @@
 #   just            list recipes
 #   just switch     build + activate
 #   just check      what CI runs
-host  := "corellia"
-flake := ".#" + host
+host   := "corellia"
+flake  := ".#" + host
+# Plain `nix eval` needs the full attribute path; nixos-rebuild resolves `.#<host>`.
+system := ".#nixosConfigurations." + host
 
 default:
     @just --list
@@ -17,13 +19,14 @@ switch:
 build:
     nixos-rebuild build --flake {{flake}}
 
-# Evaluate the flake (fast; what CI does first)
-check:
+# Everything CI runs: formatting, flake outputs, full closure evaluation
+check: fmt-check
     nix flake check
+    nix eval --raw {{system}}.config.system.build.toplevel.drvPath > /dev/null
 
 # Force the full system closure to evaluate (catches bad package/option names)
 eval:
-    nix eval --raw {{flake}}.config.system.build.toplevel.drvPath
+    nix eval --raw {{system}}.config.system.build.toplevel.drvPath
 
 # Bootable QEMU VM of this exact configuration
 vm:

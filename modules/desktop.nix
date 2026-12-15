@@ -1,4 +1,5 @@
-# Desktop: GDM + Hyprland (uwsm), audio, Bluetooth, printing, keyd, fonts.
+# Desktop: Noctalia greeter + Hyprland (uwsm), audio, Bluetooth, printing, keyd,
+# fonts.
 {
   config,
   pkgs,
@@ -10,13 +11,11 @@
   services.libinput.enable = true;
 
   # --- session -------------------------------------------------------------
-  # greetd + ReGreet: Wayland greeter under cage. Replaces GDM, which dragged
-  # in GNOME Shell and a full Xorg server just to draw a login box.
-  # --- session -------------------------------------------------------------
   # Noctalia Greeter: greetd + a minimal greeter that matches the shell's look.
-  # Replaces ReGreet, which meant greetd + cage + a Catppuccin GTK theme + ~80
-  # lines of hand-written CSS that had to be kept in sync with the desktop by
-  # hand. Rebuilds without a running greeter fall back to a TTY.
+  # Replaces GDM, which dragged in GNOME Shell and a full Xorg server just to
+  # draw a login box, and then ReGreet (greetd + cage + a Catppuccin GTK theme +
+  # ~80 lines of hand-written CSS that had to be kept in sync with the desktop
+  # by hand). Rebuilds without a running greeter fall back to a TTY.
   services.displayManager.noctalia-greeter = {
     enable = true;
 
@@ -26,9 +25,9 @@
     passwordlessSyncUsers = [ "martin" ];
 
     settings = {
-      # Matches XCURSOR_SIZE=28 in ~/.config/uwsm/env (chezmoi-managed) and the
-      # GTK settings, so the pointer does not change size at login.
-      cursor.size = 28;
+      # Matches XCURSOR_SIZE=24 in ~/.config/uwsm/env and the GTK settings
+      # (both deployed by Hjem), so the pointer does not change size at login.
+      cursor.size = 24;
       # Hyprland's input.kb_layout is "us" only on purpose (hyprland.lua), so the
       # greeter offers the same single layout. Add ",dk" here and in Hyprland if
       # that ever changes; the two used to disagree.
@@ -96,8 +95,7 @@
       Restart = "on-failure";
     };
     # Apps launched from Noctalia inherit this environment; without a PATH that
-    # includes the system profile, bare-name Exec= lines fail to spawn (same
-    # reason the Vicinae unit needed it).
+    # includes the system profile, bare-name Exec= lines fail to spawn.
     environment.PATH = lib.mkForce (
       "/run/current-system/sw/bin"
       + ":/etc/profiles/per-user/${config.users.users.martin.name}/bin"
@@ -105,9 +103,39 @@
     );
   };
 
-  # Retired in favour of Noctalia. The units were deleted from this file (see
-  # git history) and the packages are still installed for one cycle so any
-  # single piece can be re-enabled without a reinstall:
+  # Syncthing as a user unit, replacing home-manager's services.syncthing.
+  # The module wrote no config here (overrideDevices/overrideFolders were false),
+  # so this is the same invocation: it picks up the existing identity and
+  # config.xml from XDG state (~/.local/state/syncthing) because it runs with
+  # HOME set to martin's home.
+  systemd.user.services.syncthing = {
+    description = "Syncthing - Open Source Continuous File Synchronization";
+    documentation = [ "man:syncthing(1)" ];
+    after = [ "network.target" ];
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.syncthing}/bin/syncthing serve --no-browser --no-restart --no-upgrade --gui-address=127.0.0.1:8384";
+      Restart = "on-failure";
+      RestartForceExitStatus = [
+        3
+        4
+      ];
+      SuccessExitStatus = [
+        3
+        4
+      ];
+      LockPersonality = true;
+      MemoryDenyWriteExecute = true;
+      NoNewPrivileges = true;
+      PrivateUsers = true;
+      RestrictNamespaces = true;
+      SystemCallArchitectures = "native";
+      SystemCallFilter = [ "@system-service" ];
+    };
+  };
+
+  # Retired in favour of Noctalia. Both the units and the packages are gone
+  # from this file; git history has them if a single piece is ever wanted back:
   #   hyprpaper.service  -> [wallpaper] + [wallpaper.automation]
   #   swaync.service     -> [notification] enable_daemon
   #   matugen-wallpaper  -> [theme] source = "wallpaper" + [theme.templates]
@@ -240,9 +268,9 @@
     # cliphist, grimblast (screenshots), hyprsunset (night light),
     # hyprshutdown (session menu) and hyprpicker (color pick).
     # The shell itself: bar, launcher, notifications, wallpaper, lock, idle,
-    # OSD, clipboard and the palette. Installed by home-manager
-    # (programs.noctalia) into the per-user profile; the unit below runs that
-    # same pkgs.noctalia build, so it is deliberately not duplicated here.
+    # OSD, clipboard and the palette. Installed by Hjem
+    # (home/martin.nix); the unit below runs the same pkgs.noctalia build, so
+    # it is deliberately not duplicated here.
     wl-clipboard
     wlr-randr
 
@@ -251,7 +279,10 @@
     luciole # native Wayland file manager; also the portal Open/Save dialog
     yazi # TUI file manager (the portal picker is Luciole now, not this)
 
-    # Dotfile and agent tooling (dotfiles stay chezmoi-managed for now)
+    # Agent tooling. chezmoi is kept only to inspect or recover the old
+    # dotfiles repo (~/.local/share/chezmoi); do not run `chezmoi apply`, it
+    # would fight Hjem over the same paths. Remove once nothing is left to
+    # recover.
     chezmoi
     opencode
     opencode-desktop # Electron GUI client for the same agent

@@ -1,0 +1,186 @@
+[user]
+  name = Martin Bjeldbak Madsen
+  email = me@martinbjeldbak.com
+  signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJT8COxse6v5R1s66CsppcCgdhCNBQ/uPJd4f9eE2CNH
+  # Never guess an identity: commit only with the one configured above.
+  useConfigOnly = true
+
+# SSH commit signing through 1Password (op-ssh-sign, from the system profile).
+[commit]
+  gpgsign = true
+
+[gpg]
+  format = ssh
+
+[gpg "ssh"]
+  program = /run/current-system/sw/bin/op-ssh-sign
+
+[init]
+  defaultBranch = main
+
+# --- sync -----------------------------------------------------------------
+# Linear history: local commits are replayed on top of origin instead of
+# getting a "Merge branch" commit. autoStash parks uncommitted changes for the
+# pull and reapplies them afterwards, so a dirty tree no longer blocks it (the
+# one case it cannot solve is both sides editing the same lines, e.g. a
+# lockfile: resolve that by hand and keep one side).
+[pull]
+  rebase = true
+
+[rebase]
+  autoStash = true
+
+[merge]
+  # Same courtesy for plain `git merge`.
+  autoStash = true
+  conflictStyle = zdiff3
+  # Summaries of merged commits in the merge message.
+  log = true
+
+# Reuse recorded conflict resolutions on repeated conflicts (rebases).
+[rerere]
+  enabled = true
+
+[fetch]
+  # Drop remote-tracking refs whose branch was deleted on the remote.
+  prune = true
+
+[push]
+  # `git push -u` on a new branch needs no --set-upstream.
+  autoSetupRemote = true
+
+# --- day to day -----------------------------------------------------------
+[core]
+  pager = delta
+  # Commit LF, never convert on checkout.
+  autocrlf = input
+  # Treat spaces before tabs and trailing whitespace as an error.
+  whitespace = space-before-tab,-indent-with-non-tab,trailing-space
+
+[apply]
+  # Fix whitespace errors when applying a patch.
+  whitespace = fix
+
+[diff]
+  # Detect copies as well as renames.
+  renames = copies
+
+[help]
+  # Ask before running a mistyped command's suggestion.
+  autoCorrect = prompt
+
+[color "branch"]
+  current = yellow reverse
+  local = yellow
+  remote = green
+
+[color "diff"]
+  meta = yellow
+  frag = magenta bold
+  old = red bold
+  new = green bold
+  commit = yellow bold
+  whitespace = red reverse
+
+[color "status"]
+  added = yellow
+  changed = green
+  untracked = cyan
+
+# --- diffs: delta -----------------------------------------------------------
+[interactive]
+  diffFilter = delta --color-only
+
+[delta]
+  features = catppuccin-frappe decorations # line-numbers
+  # Named explicitly even though the feature sets it: the feature also sets
+  # dark = true, and that resets the syntax theme to delta's default.
+  syntax-theme = Catppuccin Frappe
+  whitespace-error-style = 22 reverse
+  navigate = true # use n and N to move between diff sections
+
+[delta "decorations"]
+  commit-decoration-style = bold yellow box ul
+  file-style = bold yellow ul
+  file-decoration-style = none
+
+[include]
+  path = "~/.local/share/delta-catppuccin/catppuccin.gitconfig"
+
+# --- GitHub -----------------------------------------------------------------
+# `gh auth git-credential` supplies HTTPS credentials for GitHub. The path is
+# the stable per-user profile, so it survives package upgrades (a /nix/store
+# path would not).
+[credential "https://github.com"]
+  helper =
+  helper = !/etc/profiles/per-user/martin/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+  helper =
+  helper = !/etc/profiles/per-user/martin/bin/gh auth git-credential
+
+# SSH URL shorthands: gh:owner/repo and gst:id
+[url "git@github.com:"]
+  insteadOf = "gh:"
+
+[url "git@gist.github.com:"]
+  insteadOf = "gst:"
+
+[alias]
+
+  # View abbreviated SHA, description, and history graph of the latest 50 commits
+  l = log --pretty=oneline -n 50 --graph --abbrev-commit
+
+  # View the current working tree status using the short format
+  s = status -s
+
+  # Show uncommitted changes
+  d = diff
+
+  # Pull from the tracked upstream (submodules follow their pinned commits)
+  p = pull
+
+  # Clone a repository including all submodules
+  c = clone --recursive
+
+  # Show verbose output about tags, branches or remotes
+  tags = tag -l
+  branches = branch -a
+  remotes = remote -v
+
+  # Amend the currently staged files to the latest commit
+  amend = commit --amend --reuse-message=HEAD
+
+  # Credit an author on the latest commit
+  credit = "!f() { git commit --amend --author \"$1 <$2>\" -C HEAD; }; f"
+
+  # Interactive rebase with the given number of latest commits
+  reb = "!r() { git rebase -i HEAD~$1; }; r"
+
+  # Find branches containing commit
+  fb = "!f() { git branch -a --contains $1; }; f"
+
+  # Find tags containing commit
+  ft = "!f() { git describe --always --contains $1; }; f"
+
+  # Find commits by source code
+  fc = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short -S$1; }; f"
+
+  # Find commits by commit message
+  fm = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short --grep=$1; }; f"
+
+  # Delete local branches already merged into HEAD, keeping the checked-out
+  # branch and the default branches
+  dm = "!git branch --merged | grep -vE '^\\*|^\\+|  (main|master)$' | xargs -r -n 1 git branch -d"
+
+  # Find the largest files throughout history
+  largestfiles = "!git ls-tree -r -t -l --full-name HEAD | sort -n -k 4 | tail -n 10"
+
+  # Find the size of the repository
+  size = "!git count-objects -vH"
+
+  # https://stackoverflow.com/questions/927358/how-do-you-undo-the-last-commit
+  undo-commit = reset --soft HEAD^
+
+  # List contributors with number of commits
+  contributors = shortlog --summary --numbered

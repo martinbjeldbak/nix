@@ -181,7 +181,8 @@ show_week_numbers = true
 
 # ── Palette for apps outside the shell ──────────────────────────────────────
 # One user template: Hyprland's palette module. Outputs are generated, NOT
-# chezmoi managed, so `chezmoi apply` never fights the generator.
+# declared in home/files, so Hjem never fights the generator (the themes
+# directory itself is not linked, only the four Catppuccin files in it).
 [theme.templates.user.hyprland]
 input_path  = "~/.config/noctalia/templates/hyprland.lua"
 output_path = "~/.config/hypr/themes/noctalia.lua"
@@ -194,5 +195,6 @@ post_hook   = "hyprctl reload"
 # avoid, so there is no user template for Ghostty here.
 #
 # Hyprland stays a user template because the built-in one appends
-# `require("noctalia").apply_theme()` to hyprland.lua (which chezmoi owns, so it
-# would ping-pong) and hard-fails if the generated module is missing.
+# `require("noctalia").apply_theme()` to hyprland.lua (which Hjem owns, so it
+# would ping-pong with the store copy) and hard-fails if the generated module is
+# missing.

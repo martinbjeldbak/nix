@@ -1,6 +1,7 @@
 # Lanzaboote / Secure Boot — deferred
 
-Status: evaluated 2026-12-12, not enabled. Lanzaboote is at v1.2.0.
+Status: unblocked — Arch retired December 2026. Not enabled yet. Lanzaboote is
+at v1.2.0.
 
 Lanzaboote signs NixOS kernels and initrds (as UKIs) and installs a signed
 systemd-boot, giving UEFI Secure Boot for NixOS. It can also do measured boot
@@ -8,16 +9,18 @@ via `systemd-pcrlock`.
 
 ## Why it is not enabled yet
 
-- **Shared ESP with Arch.** Secure Boot would refuse Arch's unsigned kernel
-  and initrd. Arch would need `sbctl sign` plus a pacman hook for every kernel
-  update.
-- **Bootloader ownership.** Lanzaboote owns the signed systemd-boot on the
-  ESP; Arch's `bootctl update` can replace it with an unsigned copy and break
-  the chain of trust.
 - **Keys are a post-install step.** `sbctl create-keys` writes to
   `/var/lib/sbctl`; the first install uses plain systemd-boot anyway.
+- **Esp on the second disk.** The ESP is `nvme1n1p1`, alongside `/home`
+  rather than on the NixOS disk. Lanzaboote does not care, but a signed UKI
+  means the ESP now holds the only copy of the bootable kernel — worth having
+  a live USB before flipping Secure Boot on.
 
-## When Arch is retired
+Previously blocking, now resolved by Arch's retirement: the ESP was shared
+with an unsigned Arch kernel, and Arch's `bootctl update` could have replaced
+the signed systemd-boot. Neither applies any more.
+
+## Enabling it
 
 1. Add the input:
 
@@ -46,10 +49,6 @@ via `systemd-pcrlock`.
 5. `sudo nixos-rebuild switch`, `sudo sbctl verify`, reboot, enable Secure
    Boot in the firmware.
 6. `bootctl status` should report `Secure Boot: enabled (user)`.
-
-If Arch must stay bootable under Secure Boot, sign its kernel and initrd too
-(`sbctl sign -s /boot/vmlinuz-linux`, etc.) and add a pacman hook. Do not let
-Arch run `bootctl update` unmodified.
 
 ## References
 

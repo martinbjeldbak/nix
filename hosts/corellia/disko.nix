@@ -1,8 +1,8 @@
 # Declarative layout for the NixOS system disk (nvme0n1, 970 EVO Plus).
 #
-# This only touches that disk. The shared ESP (nvme1n1p1) and /home
-# (nvme1n1p2, subvol=@home) live on the 980 PRO and are mounted separately
-# during install; see hosts/corellia/hardware.nix.
+# This only touches that disk. The ESP (nvme1n1p1) and /home (nvme1n1p2,
+# subvol=@home) live on the 980 PRO and are mounted separately during install;
+# see hosts/corellia/hardware.nix.
 #
 # Usage: see the Install section of the README.
 {

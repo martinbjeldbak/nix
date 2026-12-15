@@ -1,11 +1,11 @@
 {
-  description = "corellia — NixOS, dual-booted alongside Arch Linux";
+  description = "corellia — NixOS";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    home-manager = {
-      url = "github:nix-community/home-manager/master";
+    hjem = {
+      url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -14,7 +14,7 @@
     {
       self,
       nixpkgs,
-      home-manager,
+      hjem,
       ...
     }@inputs:
     let
@@ -28,13 +28,8 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/corellia
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.users.martin = import ./home/martin.nix;
-          }
+          hjem.nixosModules.default
+          ./home/martin.nix
         ];
       };
 

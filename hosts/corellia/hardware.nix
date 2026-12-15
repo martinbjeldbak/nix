@@ -1,17 +1,17 @@
 # Hardware configuration for corellia.
 #
-# GENERATED-STYLE DRAFT. Do not trust the device paths blindly: after the
-# NixOS ISO is booted with the new disk mounted on /mnt, run
+# UUIDs below are from the machine as it was installed (2026-12-12), carried
+# over from the Arch layout it replaced. To re-check them, boot the NixOS ISO
+# with the disk mounted on /mnt and diff the output of
 #
 #   nixos-generate-config --root /mnt --show-hardware-config
 #
-# and diff its output against this file. UUIDs below are from the running Arch
-# system (2026-12-12).
+# against this file.
 #
 # Layout this expects:
 #   nvme0n1p1  btrfs LABEL=NIXOS   -> /  (subvol @nixos), /nix (subvol @nix)
-#   nvme1n1p1  vfat  ESP           -> /boot  (SHARED with Arch)
-#   nvme1n1p2  btrfs               -> /home (subvol @home, SHARED with Arch)
+#   nvme1n1p1  vfat  ESP           -> /boot
+#   nvme1n1p2  btrfs               -> /home (subvol @home)
 {
   config,
   lib,
@@ -31,9 +31,9 @@
     "usb_storage"
     "sd_mod"
   ];
+  # ntsync is declared in modules/gaming.nix.
   boot.kernelModules = [
     "kvm-amd"
-    "ntsync"
     "it87"
   ];
 
@@ -83,7 +83,7 @@
     ];
   };
 
-  # Shared with Arch: same subvolume, same uid 1000. Mounted, never reformatted.
+  # Separate disk from the NixOS root, same uid 1000. Mounted, never reformatted.
   fileSystems."/home" = {
     device = "/dev/disk/by-uuid/c8acbca9-df42-4675-a74f-f85bc2953aa6";
     fsType = "btrfs";
@@ -97,7 +97,7 @@
     ];
   };
 
-  # Shared with Arch: Arch's kernels and NixOS generations live side by side.
+  # ESP lives on the second disk alongside /home; NixOS owns it now.
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/FCF9-A890";
     fsType = "vfat";

@@ -6,6 +6,20 @@
   ...
 }:
 
+let
+  # Login shell for the Home Assistant service account: see the users section.
+  # The shellPath attribute is what makes it a "shell package": NixOS turns it
+  # into /run/current-system/sw${shellPath}, so the wrapper is also installed
+  # into the system profile (environment.systemPackages below).
+  haShell =
+    (pkgs.writeShellScriptBin "homeassistant-shell" ''
+      export PATH=/run/current-system/sw/bin:$PATH
+      exec ${pkgs.bash}/bin/bash "$@"
+    '').overrideAttrs
+      (_: {
+        shellPath = "/bin/homeassistant-shell";
+      });
+in
 {
   system.stateVersion = "26.11";
 
@@ -13,8 +27,8 @@
   boot.loader = {
     efi.canTouchEfiVariables = true;
 
-    # Shares the ESP with Arch. NixOS adds its own entries; Arch's entry in
-    # /boot/loader/entries is left untouched.
+    # Sole owner of the ESP since Arch retired; entries are pruned by
+    # configurationLimit.
     systemd-boot = {
       enable = true;
       configurationLimit = 4;
@@ -40,19 +54,16 @@
     "amd_pstate=active"
   ];
 
-  # zstd zram (both the algorithm and the 50%-of-RAM cap are nixpkgs defaults,
-  # so only the priority is set here). The Arch box used 25%, which overflowed
-  # past ~6.5G of parked pages — at which point the kernel evicts page cache
-  # (i.e. game assets) instead. priority 100 keeps zram ahead of the on-disk
-  # swap file, whose default priority would otherwise outrank zram's default 5.
-  zramSwap = {
-    enable = true;
-    priority = 100;
-  };
+  # zstd zram; the algorithm, the 50%-of-RAM cap and the priority are all
+  # nixpkgs defaults. The Arch box used 25%, which overflowed past ~6.5G of
+  # parked pages — at which point the kernel evicts page cache (i.e. game
+  # assets) instead.
+  zramSwap.enable = true;
 
-  # On-disk overflow tier, deliberately lower priority than zram (100) so the
-  # kernel only reaches for it once the compressed pool is genuinely full
-  # instead of evicting page cache (game assets) under pressure.
+  # On-disk overflow tier, deliberately left unprioritised so the kernel only
+  # reaches for it once the compressed pool is genuinely full instead of
+  # evicting page cache (game assets) under pressure: an unprioritised swap
+  # device gets a negative priority, below zram's default of 5.
   # nixpkgs detects the btrfs parent and creates the file with
   # `btrfs filesystem mkswapfile` (preallocated + NOCOW, as btrfs requires).
   # Kept at / rather than /var/lib/swap so the parent directory always exists:
@@ -62,7 +73,6 @@
     {
       device = "/swapfile";
       size = 8192; # MiB
-      priority = 10;
     }
   ];
 
@@ -141,12 +151,8 @@
   };
 
   time.timeZone = "Australia/Sydney";
+  # Every other locale category (LC_TIME, LC_MONETARY, ...) falls back to LANG.
   i18n.defaultLocale = "en_AU.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_TIME = "en_AU.UTF-8";
-    LC_MONETARY = "en_AU.UTF-8";
-    LC_MEASUREMENT = "en_AU.UTF-8";
-  };
 
   # --- users --------------------------------------------------------------
   users.users.martin = {
@@ -172,6 +178,48 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJT8COxse6v5R1s66CsppcCgdhCNBQ/uPJd4f9eE2CNH windows11"
     ];
   };
+
+  # Home Assistant (the k8s pod at 192.168.20.21) suspends this box when the
+  # "Gaming PC" switch is flipped in Apple Home: it SSHes in as homeassistant
+  # with /config/id_ed25519 and runs `systemctl suspend -i`. Both the account
+  # and the polkit rule were hand-made on Arch, not declared anywhere, so on
+  # NixOS sshd answered "Invalid user homeassistant" and the switch silently
+  # did nothing. uid 1001/gid 1003 match the preserved /home/homeassistant;
+  # createHome stays off because that dir already exists.
+  #
+  # The shell is a wrapper, not pkgs.bash: sshd runs `exec_command` through the
+  # login shell non-interactively, so no rc file is read and the PATH stays
+  # sshd's compiled-in /usr/bin:/bin:/usr/sbin:/sbin (which on NixOS has
+  # neither systemctl nor pkcheck). Prepending the system profile fixes it
+  # without touching sshd's PATH for every other SSH session.
+  users.groups.homeassistant.gid = 1003;
+  users.users.homeassistant = {
+    isSystemUser = true;
+    uid = 1001;
+    group = "homeassistant";
+    home = "/home/homeassistant";
+    createHome = false;
+    shell = haShell;
+    openssh.authorizedKeys.keys = [
+      # /config/id_ed25519.pub from the Home Assistant pod.
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHKB/AjcP/oaWK7LRMD8Ny38bvYStOnlvgcLLv9RAAAC root@f91589cb644f"
+    ];
+  };
+
+  # An SSH session is inactive, so logind's implicit policy for suspend is
+  # auth_admin_keep. Grant that one action to the HA account only; nothing
+  # else (poweroff, reboot, hibernate) is allowed.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id.indexOf("org.freedesktop.login1.suspend") === 0 &&
+          subject.user === "homeassistant") {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
+  # Valid login shells are listed in /etc/shells; register the wrapper above.
+  environment.shells = [ haShell ];
 
   # Memory-safe sudo implementation; replaces security.sudo. wheelNeedsPassword
   # and users.mutableUsers both default to true, so neither is set explicitly.
@@ -214,5 +262,9 @@
     usbutils
     wget
     yq
+
+    # Makes /run/current-system/sw/bin/homeassistant-shell exist, which is what
+    # the HA account's shellPath resolves to.
+    haShell
   ];
 }

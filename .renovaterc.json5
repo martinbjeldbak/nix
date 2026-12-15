@@ -14,7 +14,7 @@
   // nixpkgs-unstable moves constantly; once a day is plenty.
   schedule: ["* 0-5 * * *"],
   rebaseWhen: "conflicted",
-  // Branch-ref inputs (nixpkgs, home-manager) are refreshed by lock file
+  // Branch-ref inputs (nixpkgs, hjem) are refreshed by lock file
   // maintenance, which runs `nix flake update` and rewrites flake.lock.
   lockFileMaintenance: {
     enabled: true,

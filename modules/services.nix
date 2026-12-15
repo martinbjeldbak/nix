@@ -40,7 +40,7 @@ in
 
   # --- game streaming -----------------------------------------------------
   # The NixOS module runs Moonshine with the config generated from `settings`,
-  # not ~/.config/moonshine/config.toml. That file is still used for
+  # not ~/.config/moonshine/config.toml. That directory is still used for
   # cert.pem/key.pem, and pairing data stays in
   # ~/.local/share/moonshine/state.toml on purpose: it contains client
   # certificates and must not enter the Nix store.
