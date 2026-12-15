@@ -1,8 +1,9 @@
 -- mini.nvim: the editor UX.
 --
--- One dependency provides pickers (`mini.pick`), a file manager
--- (`mini.files`), completion (`mini.completion`), snippets, git and diff
--- integration, notifications, statusline/tabline and the key-hint window.
+-- One dependency provides pickers (`mini.pick`), completion
+-- (`mini.completion`), snippets, git and diff integration, notifications,
+-- statusline/tabline and the key-hint window. The file manager is yazi
+-- (lua/config/yazi.lua).
 local MiniClue = require("mini.clue")
 
 -- Icons first: colorschemes and the other modules pick them up --------------
@@ -43,13 +44,7 @@ require("mini.pick").setup({
 	options = { use_cache = true },
 })
 
--- mini.files clears the (usually absent) `FileExplorer` augroup so netrw stays
--- out of the way. Neovim 0.12 errors on a missing augroup, so create it first.
-pcall(vim.api.nvim_create_augroup, "FileExplorer", { clear = true })
-require("mini.files").setup({
-	windows = { preview = true },
-	mappings = { go_in = "<CR>", go_in_plus = "l", go_out = "-", go_out_plus = "h" },
-})
+-- No mini.files: the file manager is yazi (see lua/config/yazi.lua).
 
 -- Sessions and start screen -------------------------------------------------
 require("mini.sessions").setup({ autowrite = true })

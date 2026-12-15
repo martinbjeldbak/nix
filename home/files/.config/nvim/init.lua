@@ -11,6 +11,7 @@
 --   lua/config/lsp.lua        language servers, diagnostics, LSP behaviour
 --   lua/config/format.lua     conform.nvim
 --   lua/config/lint.lua       nvim-lint
+--   lua/config/yazi.lua       yazi file manager (yazi.nvim)
 --   lua/config/keymaps.lua    global keymaps
 --   lua/config/autocmds.lua   global autocommands
 --
@@ -33,5 +34,6 @@ require("config.treesitter")
 require("config.lsp")
 require("config.format")
 require("config.lint")
+require("config.yazi")
 require("config.keymaps")
 require("config.autocmds")

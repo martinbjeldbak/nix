@@ -86,3 +86,31 @@ invokes it when an application opens a file dialog.
 
 Hyprland's `Mod+E` file manager now opens `ghostty -e yazi` in a floating
 window, so yazi replaces Nautilus for file browsing too.
+
+## In Neovim
+
+`yazi.nvim` opens yazi in a floating window and sends whatever you pick back
+to Neovim. It is the only file manager in the editor (there is no netrw
+hijack; `mini.files` was dropped for it).
+
+| Key | Action |
+|---|---|
+| `<leader>e` | yazi, starting at the current buffer's file |
+| `<leader>E` | yazi, starting in Neovim's working directory |
+
+Inside the float, the plugin's own keymaps choose what happens to the picked
+file: `<C-v>` vertical split, `<C-x>` horizontal split, `<C-t>` new tab,
+`<C-q>` quickfix list, `<C-s>` grep the current yazi directory (via
+`mini.pick`), `<C-y>` copy the relative path, `<f1>` help.
+
+Two behaviours worth knowing:
+
+- Yazi is the source of truth for file operations. Renaming, moving or
+  deleting a file in yazi updates the open buffer **and** running LSP servers.
+- Closing yazi does not change Neovim's working directory
+  (`change_neovim_cwd_on_close = false`). Use `:cd` or `<leader>E` if that is
+  what you want.
+
+Config lives in `home/files/.config/nvim/lua/config/yazi.lua`; yazi's own
+settings are in `~/.config/yazi/` as described above.
+

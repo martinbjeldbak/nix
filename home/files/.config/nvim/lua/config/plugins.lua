@@ -24,4 +24,5 @@ vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim", -- nvim-treesitter dependency
 	"https://github.com/stevearc/conform.nvim", -- formatting
 	"https://github.com/mfussenegger/nvim-lint", -- linting
+	"https://github.com/mikavilpas/yazi.nvim", -- yazi file manager (deps: plenary)
 })
