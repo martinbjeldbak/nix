@@ -19,7 +19,10 @@ opt.scrolloff = 4
 opt.sidescrolloff = 8
 opt.splitright = true
 opt.splitbelow = true
+opt.splitkeep = "screen" -- windows keep their text in place when another opens
 opt.wrap = false
+opt.smoothscroll = true -- smooth <C-d>/<C-u> and friends
+opt.jumpoptions = "stack" -- jumping back/forth keeps the jumplist ordered
 opt.shortmess:append("c") -- no "pattern not found" spam
 opt.mouse = "a"
 

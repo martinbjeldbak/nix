@@ -21,6 +21,11 @@ require("mini.splitjoin").setup({})
 require("mini.move").setup({})
 require("mini.operators").setup({})
 require("mini.bracketed").setup({})
+require("mini.keymap").setup({}) -- map_multistep/map_combo helpers (see keymaps.lua)
+require("mini.jump2d").setup({
+	-- Jumping lives on <leader>j/<leader>J; <CR> stays "first non-blank".
+	mappings = { start_jumping = "" },
+})
 require("mini.indentscope").setup({ symbol = "│", options = { try_as_border = true } })
 require("mini.cursorword").setup({})
 require("mini.trailspace").setup({})

@@ -23,6 +23,17 @@ map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
 map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
 map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 map("n", "Y", "y$", { desc = "Yank to end of line" })
+map({ "n", "x" }, "gx", function()
+	vim.ui.open(vim.fn.expand("<cfile>"))
+end, { desc = "Open URL/file" })
+
+-- Jump ----------------------------------------------------------------------
+map({ "n", "x" }, "<leader>j", function()
+	require("mini.jump2d").start()
+end, { desc = "Jump to word start" })
+map({ "n", "x" }, "<leader>J", function()
+	require("mini.jump2d").start(require("mini.jump2d").builtin_opts.line_start)
+end, { desc = "Jump to line start" })
 map({ "n", "x" }, "<leader>w", "<cmd>write<cr>", { desc = "Save buffer" })
 map("n", "<leader>qq", "<cmd>quitall<cr>", { desc = "Quit all" })
 
@@ -115,33 +126,13 @@ map("n", "<leader>qw", function()
 	require("mini.sessions").write()
 end, { desc = "Write session" })
 
--- Insert mode: <Tab> completes, jumps snippets, then indents ----------------
-map("i", "<Tab>", function()
-	if vim.fn.pumvisible() == 1 then
-		return "<C-n>"
-	end
-	local snippets = require("mini.snippets")
-	if snippets.session.get() ~= nil then
-		snippets.session.jump("next")
-		return ""
-	end
-	if #snippets.expand({ insert = false }) > 0 then
-		vim.schedule(function()
-			snippets.expand()
-		end)
-		return ""
-	end
-	return "<Tab>"
-end, { expr = true, desc = "Complete / jump / indent" })
-
-map("i", "<S-Tab>", function()
-	if vim.fn.pumvisible() == 1 then
-		return "<C-p>"
-	end
-	local snippets = require("mini.snippets")
-	if snippets.session.get() ~= nil then
-		snippets.session.jump("prev")
-		return ""
-	end
-	return "<S-Tab>"
-end, { expr = true, desc = "Complete back / jump back / dedent" })
+-- Insert-mode "smart keys" --------------------------------------------------
+-- Each key runs its steps in order and falls through to the key's normal
+-- behaviour when none applies (see |MiniKeymap.map_multistep()|):
+--   completion popup -> snippet tabstops -> snippet expansion -> indent
+--   <CR>/<BS> get mini.pairs handling so brackets expand/delete correctly
+local map_multistep = require("mini.keymap").map_multistep
+map_multistep("i", "<Tab>", { "pmenu_next", "minisnippets_next", "minisnippets_expand", "increase_indent" })
+map_multistep("i", "<S-Tab>", { "pmenu_prev", "minisnippets_prev", "decrease_indent" })
+map_multistep("i", "<CR>", { "pmenu_accept", "minipairs_cr" })
+map_multistep("i", "<BS>", { "minipairs_bs" })
