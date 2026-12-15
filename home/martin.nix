@@ -149,6 +149,13 @@ in
       # check by hand after editing: noctalia config validate
       ".config/noctalia/config.toml".source = ./noctalia/config.toml;
 
+      # The active palette, declared here rather than chosen in the GUI:
+      # noctalia-theme.service (modules/desktop.nix) re-asserts it at login.
+      # v2 palette format, converted from the "Catppuccin Frappe Mauve"
+      # community palette; Frappé for dark, Latte for light.
+      ".config/noctalia/palettes/catppuccin-frappe.json".source =
+        ./noctalia/palettes/catppuccin-frappe.json;
+
       # Palette template used by [theme.templates.user.hyprland]. Its output
       # (~/.config/hypr/themes/noctalia.lua) is written by Noctalia at
       # runtime, which is why ~/.config/hypr/themes is not a directory link.
@@ -166,7 +173,16 @@ in
       ".config/alacritty/themes".source = externals.alacritty;
       ".config/atuin/themes".source = externals.atuin;
       ".config/bat/themes".source = externals.bat;
-      ".config/btop/themes".source = externals.btop;
+      # Noctalia's btop template writes ~/.config/btop/themes/noctalia.theme on
+      # every palette change. Link the Catppuccin fallbacks file-by-file so the
+      # directory itself stays writable (same rule as the Hyprland themes
+      # above): linking the whole directory made every render fail with
+      # "failed to write template output .../btop/themes/noctalia.theme".
+      ".config/btop/themes/catppuccin_frappe.theme".source = "${externals.btop}/catppuccin_frappe.theme";
+      ".config/btop/themes/catppuccin_latte.theme".source = "${externals.btop}/catppuccin_latte.theme";
+      ".config/btop/themes/catppuccin_macchiato.theme".source =
+        "${externals.btop}/catppuccin_macchiato.theme";
+      ".config/btop/themes/catppuccin_mocha.theme".source = "${externals.btop}/catppuccin_mocha.theme";
       ".local/share/delta-catppuccin".source = externals.delta;
     };
   };

@@ -103,6 +103,31 @@
     );
   };
 
+  # Theme is declared in Nix, not chosen in the GUI. Settings → Appearance
+  # writes ~/.local/state/noctalia/settings.toml, which loads *after*
+  # config.toml and wins, so a GUI click would silently beat a declarative
+  # [theme]. This oneshot re-asserts the Nix palette once Noctalia is up:
+  #   - ~/.config/noctalia/palettes/catppuccin-frappe.json is linked from this
+  #     repo by Hjem (home/martin.nix) and carries both variants (Frappé dark,
+  #     Latte light) plus real Catppuccin terminal colours,
+  #   - `color-scheme-set custom …` also persists to settings.toml, so a
+  #     Noctalia restart (Restart=on-failure above) keeps the same theme.
+  # GUI colour changes still apply immediately, but are reverted at next login.
+  systemd.user.services.noctalia-theme = {
+    description = "Apply the Nix-declared Noctalia palette";
+    partOf = [ "graphical-session.target" ];
+    after = [ "noctalia.service" ];
+    wantedBy = [ "wayland-session@hyprland.desktop.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      # oneshot runs multiple ExecStart lines in order
+      ExecStart = [
+        "${pkgs.noctalia}/bin/noctalia msg color-scheme-set custom catppuccin-frappe"
+        "${pkgs.noctalia}/bin/noctalia msg theme-mode-set auto"
+      ];
+    };
+  };
+
   # Syncthing as a user unit, replacing home-manager's services.syncthing.
   # The module wrote no config here (overrideDevices/overrideFolders were false),
   # so this is the same invocation: it picks up the existing identity and

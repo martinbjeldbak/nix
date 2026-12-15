@@ -20,11 +20,15 @@ polkit_agent = true
 launch_apps_as_systemd_services = true
 
 # ── Theme ────────────────────────────────────────────────────────────────────
-# Theme source, mode and wallpaper scheme are deliberately owned by the GUI:
-# Settings → Appearance writes ~/.local/state/noctalia/settings.toml, which
-# loads last and wins over this file. Do not set mode/source/wallpaper_scheme
-# here — a disagreement is silently overridden and makes this file lie.
-# Current GUI choice: builtin "Catppuccin", mode auto, scheme soft.
+# Theme: the palette is declared in Nix, not in the GUI. Hjem links
+# ~/.config/noctalia/palettes/catppuccin-frappe.json from this repo and
+# noctalia-theme.service (modules/desktop.nix) runs
+#   noctalia msg color-scheme-set custom catppuccin-frappe
+#   noctalia msg theme-mode-set auto
+# once Noctalia is up. Settings → Appearance still writes
+# ~/.local/state/noctalia/settings.toml, which loads after this file and wins —
+# so a GUI change applies immediately but is reverted at the next login. Do not
+# set mode/source/community_palette here: the service owns them.
 [theme]
 # ANSI slots in the Ghostty theme; the GUI does not write this key. "palette"
 # (the default) maps the MD3 roles onto the 16 slots, which gives you a blue

@@ -6,6 +6,7 @@
 --
 --   lua/config/options.lua    editor defaults
 --   lua/config/plugins.lua    plugin set (`vim.pack.add`)
+--   lua/config/theme.lua      Noctalia palette + 'background' synchronisation
 --   lua/config/mini.lua       mini.nvim modules, pickers, clue, notifications
 --   lua/config/treesitter.lua parser setup, highlighting, folds, indents
 --   lua/config/lsp.lua        language servers, diagnostics, LSP behaviour
@@ -28,7 +29,19 @@ require("config.options")
 require("config.plugins")
 require("config.mini")
 
-vim.cmd.colorscheme("catppuccin-frappe")
+-- Theme: Catppuccin, with the flavour chosen from Noctalia's resolved mode
+-- (mocha at night, latte during the day). Noctalia's "neovim" community
+-- template renders ~/.config/nvim/lua/matugen.lua on every palette change and
+-- then `pkill -SIGUSR1 nvim`; lua/config/theme.lua reads that file's background
+-- to pick the flavour and re-applies it on the signal.
+--
+-- The literal `pcall(require, 'matugen')` inside this comment is a contract
+-- with Noctalia's template hook: it greps init.lua for exactly that string and
+-- skips appending its own lazy.nvim bootstrap when found. That append is what
+-- used to abort the hook (this file is a read-only /nix/store symlink) before
+-- it could signal us. The module itself is deliberately NOT loaded — it would
+-- apply its base16 palette and fight Catppuccin.
+require("config.theme").setup()
 
 require("config.treesitter")
 require("config.lsp")
