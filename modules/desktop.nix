@@ -279,11 +279,9 @@
     luciole # native Wayland file manager; also the portal Open/Save dialog
     yazi # TUI file manager (the portal picker is Luciole now, not this)
 
-    # Agent tooling. chezmoi is kept only to inspect or recover the old
-    # dotfiles repo (~/.local/share/chezmoi); do not run `chezmoi apply`, it
-    # would fight Hjem over the same paths. Remove once nothing is left to
-    # recover.
-    chezmoi
+    # Agent tooling (the dotfiles themselves are deployed by Hjem). The old
+    # chezmoi source is kept at ~/.local/share/chezmoi as plain files; never
+    # run a chezmoi release against this home, it would fight Hjem.
     opencode
     opencode-desktop # Electron GUI client for the same agent
     polychromatic

@@ -61,7 +61,6 @@ in
       mise
       neovim
       ripgrep
-      tmux
       trash-cli
       zoxide
 
@@ -77,6 +76,29 @@ in
       # nix tooling
       nixd
       nixfmt
+
+      # editor tooling — LSP servers, conform formatters and nvim-lint linters
+      # (see home/files/.config/nvim/lua/config/{lsp,format,lint}.lua)
+      actionlint
+      basedpyright
+      bash-language-server
+      buf
+      checkmake
+      dockerfile-language-server
+      gcc # C compiler for tree-sitter parser builds
+      gopls
+      gotools # goimports
+      hadolint
+      lua-language-server
+      marksman
+      prettierd
+      ruff
+      stylua
+      taplo
+      typescript
+      typescript-language-server
+      vscode-langservers-extracted # jsonls, eslint-ls
+      yaml-language-server # yamlls
 
       # lint / format
       markdownlint-cli2
@@ -121,39 +143,31 @@ in
       noctalia
     ];
 
-    files =
-      linkTree ./files ""
-      // {
-        # Noctalia shell config. Validation is no longer part of the build
-        # (home-manager's module used to run `noctalia config validate`), so
-        # check by hand after editing: noctalia config validate
-        ".config/noctalia/config.toml".source = ./noctalia/config.toml;
+    files = linkTree ./files "" // {
+      # Noctalia shell config. Validation is no longer part of the build
+      # (home-manager's module used to run `noctalia config validate`), so
+      # check by hand after editing: noctalia config validate
+      ".config/noctalia/config.toml".source = ./noctalia/config.toml;
 
-        # Palette template used by [theme.templates.user.hyprland]. Its output
-        # (~/.config/hypr/themes/noctalia.lua) is written by Noctalia at
-        # runtime, which is why ~/.config/hypr/themes is not a directory link.
-        ".config/noctalia/templates/hyprland.lua".source = ./noctalia/templates/hyprland.lua;
+      # Palette template used by [theme.templates.user.hyprland]. Its output
+      # (~/.config/hypr/themes/noctalia.lua) is written by Noctalia at
+      # runtime, which is why ~/.config/hypr/themes is not a directory link.
+      ".config/noctalia/templates/hyprland.lua".source = ./noctalia/templates/hyprland.lua;
 
-        # Catppuccin Hyprland palette, linked file by file so the directory
-        # stays writable for the generated noctalia.lua.
-        ".config/hypr/themes/catppuccin-frappe.lua".source = "${externals.hyprland}/catppuccin-frappe.lua";
-        ".config/hypr/themes/catppuccin-latte.lua".source = "${externals.hyprland}/catppuccin-latte.lua";
-        ".config/hypr/themes/catppuccin-macchiato.lua".source =
-          "${externals.hyprland}/catppuccin-macchiato.lua";
-        ".config/hypr/themes/catppuccin-mocha.lua".source = "${externals.hyprland}/catppuccin-mocha.lua";
+      # Catppuccin Hyprland palette, linked file by file so the directory
+      # stays writable for the generated noctalia.lua.
+      ".config/hypr/themes/catppuccin-frappe.lua".source = "${externals.hyprland}/catppuccin-frappe.lua";
+      ".config/hypr/themes/catppuccin-latte.lua".source = "${externals.hyprland}/catppuccin-latte.lua";
+      ".config/hypr/themes/catppuccin-macchiato.lua".source =
+        "${externals.hyprland}/catppuccin-macchiato.lua";
+      ".config/hypr/themes/catppuccin-mocha.lua".source = "${externals.hyprland}/catppuccin-mocha.lua";
 
-        # Read-only theme trees (nothing writes into these).
-        ".config/alacritty/themes".source = externals.alacritty;
-        ".config/atuin/themes".source = externals.atuin;
-        ".config/bat/themes".source = externals.bat;
-        ".config/btop/themes".source = externals.btop;
-        ".local/share/delta-catppuccin".source = externals.delta;
-      }
-      # tmux plugins: read-only trees too. tmux.conf runs each plugin's entry
-      # script from here. The plugins directory itself stays a real directory,
-      # because tmux.conf is linked as a file.
-      // lib.mapAttrs' (
-        name: source: lib.nameValuePair ".config/tmux/plugins/${name}" { inherit source; }
-      ) externals.tmuxPlugins;
+      # Read-only theme trees (nothing writes into these).
+      ".config/alacritty/themes".source = externals.alacritty;
+      ".config/atuin/themes".source = externals.atuin;
+      ".config/bat/themes".source = externals.bat;
+      ".config/btop/themes".source = externals.btop;
+      ".local/share/delta-catppuccin".source = externals.delta;
+    };
   };
 }

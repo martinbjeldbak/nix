@@ -17,7 +17,7 @@ and the user is declared in `home/martin.nix`.
 | Path | Contents |
 |---|---|
 | `home/files/` | plain files mirroring `$HOME`, including `.zshrc`, `.ssh/config` and `.config/hypr/hyprland.lua` |
-| `home/externals.nix` | pinned `fetchFromGitHub` derivations for the theme archives chezmoi downloaded and for the tmux plugins |
+| `home/externals.nix` | pinned `fetchFromGitHub` derivations for the theme archives chezmoi downloaded |
 | `home/martin.nix` | the `hjem.users.martin` module: packages, the file tree, per-file theme links |
 | `home/noctalia/` | Noctalia's `config.toml` and palette template, linked into `~/.config/noctalia` |
 
@@ -37,11 +37,12 @@ Editing a dotfile is the same as before: edit the file in `home/files`, then
   which is why `~/.config/hypr/themes` must stay a real directory with only the
   four Catppuccin palettes linked into it.
 - **Theme trees that nothing writes to are directory links.** bat, btop, atuin,
-  alacritty and delta are read-only by nature, and so are the tmux plugins, so
-  those are symlinked as whole directories. `tmux.conf` runs each plugin's entry
-  script from its link; the plugin manager is gone, so `prefix + I` and
-  `prefix + U` do nothing and a plugin update is a revision bump in
-  `home/externals.nix`.
+  alacritty and delta are read-only by nature, so those are symlinked as whole
+  directories.
+- **tmux is not a dotfile here.** `programs.tmux` in `modules/tmux.nix` writes
+  `/etc/tmux.conf` and takes its plugins from nixpkgs, so they update with the
+  flake lock. There is no plugin manager: `prefix + I` and `prefix + U` do
+  nothing.
 - **No `hjem-impure`.** Dotfiles are edited in this repo and activated with
   `just switch`; there is no writable-symlink shim to forget to copy back.
   `hjem-impure` remains an option if live-editing configs becomes worth it.
@@ -50,7 +51,7 @@ Editing a dotfile is the same as before: edit the file in `home/files`, then
 
 | chezmoi | Here |
 |---|---|
-| `.chezmoiexternal.toml` archives (catppuccin themes, tpm) and the tmux plugins tpm cloned | `home/externals.nix`, pinned by revision and hash; tpm itself is no longer used |
+| `.chezmoiexternal.toml` archives (catppuccin themes, tpm) | `home/externals.nix`, pinned by revision and hash. tmux itself is no longer a dotfile: `programs.tmux` takes its plugins from nixpkgs |
 | `.tmpl` templates (`.zshrc`, git config, ssh config) | rendered once for Linux with `work_laptop = false`, stored as static files |
 | `run_onchange_bat-rebuild-cache.sh.tmp` | run `bat cache --build` by hand after changing bat themes |
 | `private_*` 0600 permissions | store symlinks (world-readable); none of the ported files held secrets |

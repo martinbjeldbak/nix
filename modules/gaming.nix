@@ -71,6 +71,5 @@
     # Streaming
     moonshine
     obs-studio
-    streamlink
   ];
 }

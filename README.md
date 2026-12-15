@@ -28,8 +28,9 @@ machine.
 - **Dotfiles are declared in Hjem, not chezmoi.** Arch retired in December 2026,
   so store symlinks under `$HOME` can no longer dangle. `home/files` mirrors
   `$HOME` as plain files and `home/martin.nix` links them one by one; the theme
-  archives chezmoi used to download and the tmux plugins are pinned derivations
-  in `home/externals.nix`. See `docs/hyprland-hjem.md`.
+  archives chezmoi used to download are pinned derivations in
+  `home/externals.nix`. tmux is declared with `programs.tmux` in
+  `modules/tmux.nix`, plugins from nixpkgs included. See `docs/hyprland-hjem.md`.
 - **Arch is retired.** Nothing on `nvme1n1` is formatted on its behalf; disko
   only ever touches `nvme0n1`. Arch's old root survives as a read-only btrfs
   snapshot, `@arch-backup`, still holding roughly 69G. Once nothing is left to

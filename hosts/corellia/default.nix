@@ -10,6 +10,7 @@
     ../../modules/gaming.nix
     ../../modules/storage.nix
     ../../modules/services.nix
+    ../../modules/tmux.nix
     ../../modules/virtualisation.nix
   ];
 }
