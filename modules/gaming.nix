@@ -1,5 +1,5 @@
-# Gaming parity with the tuned Arch box: sched_ext, ntsync, Steam + gamescope,
-# BBR, zram watermarks, big max_map_count.
+# Gaming: sched_ext, ntsync, Steam + gamescope, BBR, zram watermarks, big
+# max_map_count.
 {
   config,
   pkgs,
@@ -16,12 +16,13 @@
     enable = true;
     gamescopeSession.enable = true;
     remotePlay.openFirewall = true;
-    # Declarative Proton-GE instead of Arch's AUR build in compatibilitytools.d
+    # Proton-GE from nixpkgs, so there is no compatibilitytools.d drop-in to
+    # keep in sync.
     extraCompatPackages = [ pkgs.proton-ge-bin ];
   };
   programs.gamemode.enable = true;
 
-  # Same as /etc/scx_loader/config.toml on Arch.
+  # Scheduler: scx_lavd, with --performance applied in Gaming mode.
   services.scx-loader = {
     enable = true;
     config = {

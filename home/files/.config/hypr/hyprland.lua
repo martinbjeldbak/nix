@@ -53,8 +53,8 @@ hl.on("hyprland.start", function()
   hl.exec_cmd("uwsm app -- steam -silent", { workspace = "8 silent" })
   hl.exec_cmd("pactl set-default-sink alsa_output.pci-0000_09_00.1.hdmi-stereo.2")
 
-  -- Clipboard history moved to Noctalia ([shell] clipboard_enabled); it reads
-  -- the clipboard V2 protocol directly, so the cliphist watchers are gone.
+  -- Clipboard history is Noctalia's ([shell] clipboard_enabled); it reads the
+  -- clipboard V2 protocol directly.
 
   -- Get hyprctl working inside tmux
   -- See https://www.reddit.com/r/hyprland/comments/1bvbyz8/hyprland_instance_signature_not_updating_on/?share_id=f7sRUW4vDGBrtB5ITtYEO
@@ -235,8 +235,8 @@ hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen()) -- toggle fullscreen
 hl.bind(mainMod .. " + V", hl.dsp.window.float())
--- Clipboard history is Noctalia's now (it owns the panel and the wl-clipboard
--- watcher), replacing `cliphist | vicinae dmenu`.
+-- Clipboard history is Noctalia's (it owns the panel and the wl-clipboard
+-- watcher).
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("noctalia msg session lock"))
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("noctalia msg session lock-and-suspend"))

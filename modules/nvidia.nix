@@ -1,6 +1,5 @@
-# NVIDIA RTX 3080 (GA102), open kernel modules, Wayland-friendly.
-# Replaces the Arch setup: nvidia-open 620 + modeset + PreserveVideoMemoryAllocations
-# + suspend/resume hooks.
+# NVIDIA RTX 3080 (GA102), open kernel modules, Wayland-friendly: modeset,
+# PreserveVideoMemoryAllocations and the suspend/resume hooks.
 {
   ...
 }:
@@ -24,7 +23,7 @@
     open = true;
 
     # Adds nvidia.NVreg_PreserveVideoMemoryAllocations=1 and enables
-    # nvidia-suspend/resume/hibernate — the thing that was missing on Arch.
+    # nvidia-suspend/resume/hibernate, so the session survives VRAM loss.
     powerManagement.enable = true;
 
     # branch defaults to "stable"; set hardware.nvidia.branch to pin another.

@@ -1,8 +1,8 @@
 # Hardware configuration for corellia.
 #
-# UUIDs below are from the machine as it was installed (2026-12-12), carried
-# over from the Arch layout it replaced. To re-check them, boot the NixOS ISO
-# with the disk mounted on /mnt and diff the output of
+# UUIDs below are from the machine as it was installed (2026-12-12). To
+# re-check them, boot the NixOS ISO with the disk mounted on /mnt and diff the
+# output of
 #
 #   nixos-generate-config --root /mnt --show-hardware-config
 #

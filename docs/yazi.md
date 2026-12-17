@@ -1,39 +1,14 @@
-# yazi as the file chooser
+# yazi
 
-Hyprland's `FileChooser` portal is `xdg-desktop-portal-termfilechooser`, using
-the maintained `hunkyburrito` fork packaged in nixpkgs. `modules/desktop.nix`
-points it at the package's `yazi-wrapper.sh` and launches it in Ghostty:
+yazi is the TUI file manager. `ALT+SHIFT+E` opens it in a floating Ghostty
+(`hyprland.lua`), `yazi.nvim` uses it inside Neovim, and the `y` function in
+`.zshrc` runs it in a terminal and follows it into the last directory you
+visited.
 
-- `cmd` → `…/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh`
-- `TERMCMD` → `${pkgs.ghostty}/bin/ghostty -e`
-- `PATH` → `${pkgs.yazi}/bin:/run/current-system/sw/bin:/usr/bin:/bin`
-
-The system config is `/etc/xdg/xdg-desktop-portal-termfilechooser/config`.
-A user config in `~/.config/xdg-desktop-portal-termfilechooser/config` wins,
-so you can experiment without rebuilding. After changing either, restart the
-portal:
-
-```bash
-systemctl --user restart xdg-desktop-portal.service
-```
-
-If no terminal appears when an app opens a dialog, check
-`journalctl --user -u xdg-desktop-portal -b`.
-
-## How a file dialog behaves
-
-The wrapper passes `--chooser-file` to yazi, so **`Enter` picks the entry** and
-quits instead of opening it in another application.
-
-- Single file: move to it and press `Enter`.
-- Multiple files: `Space` to toggle each, then `Enter`.
-- Directory: press `Enter` on it, or enter it and press `q` (the wrapper falls
-  back to the current working directory).
-- Save dialog: `a` to create the target name (or `r` to rename), then `Enter`.
-- Cancel: `Q` (quit without writing the chooser file).
-
-Because `Enter` is the selection key, `Q` is the reliable abort. `q` is still
-useful when selecting the directory you are currently in.
+The desktop's Open/Save dialogs are **not** yazi: the `FileChooser` portal is
+Luciole, which draws the picker in the session itself (see `xdg.portal` in
+`modules/desktop.nix`). `GTK_USE_PORTAL=1` is set system-wide so GTK apps and
+Firefox use it.
 
 ## Yazi basics
 
@@ -47,7 +22,7 @@ useful when selecting the directory you are currently in.
 | `Space` | toggle selection |
 | `Ctrl+a` | select all |
 | `v` | visual selection mode |
-| `Enter` | open (or pick, in the portal) |
+| `Enter` | open |
 | `y` / `x` / `p` | yank / cut / paste |
 | `d` / `D` | move to trash / delete permanently |
 | `a` / `r` | create / rename |
@@ -80,12 +55,8 @@ ratio = [1, 4, 3]
 
 ## Try it
 
-On Arch, yazi is already installed: run `yazi` in a terminal. On NixOS it is in
-`environment.systemPackages`; use `yazi` or `ghostty -e yazi`. The portal only
-invokes it when an application opens a file dialog.
-
-Hyprland's `Mod+E` file manager now opens `ghostty -e yazi` in a floating
-window, so yazi replaces Nautilus for file browsing too.
+yazi is in `environment.systemPackages`; run `yazi`, or `ghostty -e yazi` for a
+window of its own. `ALT+E` opens Luciole for GUI file browsing.
 
 ## In Neovim
 
@@ -113,4 +84,3 @@ Two behaviours worth knowing:
 
 Config lives in `home/files/.config/nvim/lua/config/yazi.lua`; yazi's own
 settings are in `~/.config/yazi/` as described above.
-

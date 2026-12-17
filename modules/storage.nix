@@ -2,7 +2,8 @@
 { ... }:
 
 let
-  # Same NFS4 shares and options as /etc/fstab on Arch.
+  # NFS4 shares on the NAS, automounted on first access and dropped again after
+  # 300s idle.
   nfsMount = path: {
     device = "alderaan.internal:${path}";
     fsType = "nfs4";

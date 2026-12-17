@@ -11,11 +11,9 @@
   services.libinput.enable = true;
 
   # --- session -------------------------------------------------------------
-  # Noctalia Greeter: greetd + a minimal greeter that matches the shell's look.
-  # Replaces GDM, which dragged in GNOME Shell and a full Xorg server just to
-  # draw a login box, and then ReGreet (greetd + cage + a Catppuccin GTK theme +
-  # ~80 lines of hand-written CSS that had to be kept in sync with the desktop
-  # by hand). Rebuilds without a running greeter fall back to a TTY.
+  # Noctalia Greeter: greetd + a minimal greeter that matches the shell's look,
+  # with no GNOME Shell or Xorg server behind it. Rebuilds without a running
+  # greeter fall back to a TTY.
   services.displayManager.noctalia-greeter = {
     enable = true;
 
@@ -35,8 +33,7 @@
     };
 
     # The greeter is a native Wayland compositor, so it needs DRM access; the
-    # video group removes seat-ACL failures as a mode. Cursor theme matches the
-    # desktop's (named in the GTK settings and ~/.config/uwsm/env).
+    # video group removes seat-ACL failures as a mode.
     cursorTheme = {
       package = pkgs.catppuccin-cursors.frappeMauve;
       name = "catppuccin-frappe-mauve-cursors";
@@ -66,16 +63,7 @@
     # portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
   };
 
-  # Waybar retired: Noctalia draws the bar (see the noctalia.service unit).
-  # Hypridle is gone too (see below). Neither is enabled anywhere, and NixOS
-  # defaults both off, so there are no `= false` lines to keep. To revert, add
-  # programs.waybar.enable / services.hypridle.enable back here plus the
-  # swaync/hyprpaper units from git history.
-  #
-  # Idle handling moved to Noctalia ([idle.behavior.*] in its config.toml),
-  # which also owns the lock screen that hypridle used to call hyprlock for.
-
-  # Noctalia is the whole shell now: bar, launcher, notifications, wallpaper,
+  # Noctalia is the whole shell: bar, launcher, notifications, wallpaper,
   # lock screen, idle, clipboard, OSDs and the palette generator. Started as a
   # Type=notify user unit rather than from hyprland.lua, which is what upstream
   # recommends for uwsm-managed Hyprland: the session target only becomes ready
@@ -128,11 +116,9 @@
     };
   };
 
-  # Syncthing as a user unit, replacing home-manager's services.syncthing.
-  # The module wrote no config here (overrideDevices/overrideFolders were false),
-  # so this is the same invocation: it picks up the existing identity and
-  # config.xml from XDG state (~/.local/state/syncthing) because it runs with
-  # HOME set to martin's home.
+  # Syncthing as a user unit: it picks up the existing identity and config.xml
+  # from XDG state (~/.local/state/syncthing) because it runs with HOME set to
+  # martin's home. No config is generated here; the GUI and API own config.xml.
   systemd.user.services.syncthing = {
     description = "Syncthing - Open Source Continuous File Synchronization";
     documentation = [ "man:syncthing(1)" ];
@@ -159,13 +145,19 @@
     };
   };
 
-  # Retired in favour of Noctalia. Both the units and the packages are gone
-  # from this file; git history has them if a single piece is ever wanted back:
-  #   hyprpaper.service  -> [wallpaper] + [wallpaper.automation]
-  #   swaync.service     -> [notification] enable_daemon
-  #   matugen-wallpaper  -> [theme] source = "wallpaper" + [theme.templates]
-  #   vicinae.service    -> [shell.launcher], bound with `noctalia msg`
-  #   hypridle + hyprlock-> [idle.behavior.*] + [lockscreen]
+  # bat's theme cache is a binary blob in ~/.cache/bat, so it cannot be
+  # declared. Rebuild it at login: the Catppuccin themes are store symlinks, so
+  # every theme bump changes their paths and leaves the cache stale — bat then
+  # refuses to start ("binary caches ... are not compatible with this version")
+  # and `cat` (aliased to bat) fails with it.
+  systemd.user.services.bat-cache = {
+    description = "Rebuild bat's theme cache";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.bat}/bin/bat cache --build";
+    };
+  };
 
   xdg.portal = {
     enable = true;
@@ -288,14 +280,10 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # Hyprland ecosystem
-    # Noctalia replaced: hyprlock, hyprpaper, swaync, matugen, waypaper,
-    # cliphist, grimblast (screenshots), hyprsunset (night light),
-    # hyprshutdown (session menu) and hyprpicker (color pick).
-    # The shell itself: bar, launcher, notifications, wallpaper, lock, idle,
-    # OSD, clipboard and the palette. Installed by Hjem
-    # (home/martin.nix); the unit below runs the same pkgs.noctalia build, so
-    # it is deliberately not duplicated here.
+    # Hyprland ecosystem. The shell itself (bar, launcher, notifications,
+    # wallpaper, lock, idle, OSD, clipboard and the palette) is Noctalia,
+    # installed by Hjem (home/martin.nix); the unit above runs the same
+    # pkgs.noctalia build, so it is deliberately not duplicated here.
     wl-clipboard
     wlr-randr
 
@@ -304,9 +292,7 @@
     luciole # native Wayland file manager; also the portal Open/Save dialog
     yazi # TUI file manager (the portal picker is Luciole now, not this)
 
-    # Agent tooling (the dotfiles themselves are deployed by Hjem). The old
-    # chezmoi source is kept at ~/.local/share/chezmoi as plain files; never
-    # run a chezmoi release against this home, it would fight Hjem.
+    # Agent tooling (the dotfiles themselves are deployed by Hjem).
     opencode
     opencode-desktop # Electron GUI client for the same agent
     polychromatic
@@ -314,9 +300,16 @@
     # Misc desktop
     bluetui
     brightnessctl
-    # Cursor theme. The name (catppuccin-frappe-mauve-cursors) is referenced by
-    # ~/.config/uwsm/env and the GTK settings; this only puts it in XCURSOR_PATH.
+    # Cursor theme: puts catppuccin-frappe-mauve-cursors in XCURSOR_PATH. The
+    # greeter names the same theme in its cursorTheme option above.
     (catppuccin-cursors.frappeMauve)
+    # GTK theme named by ~/.config/gtk-3.0/settings.ini and ~/.gtkrc-2.0. The
+    # nixpkgs build calls it catppuccin-frappe-flamingo-standard; the "+default"
+    # suffix only appears when tweaks are passed.
+    (catppuccin-gtk.override {
+      variant = "frappe";
+      accents = [ "flamingo" ];
+    })
     dualsensectl
     easyeffects
     gimp
@@ -326,6 +319,7 @@
     mpv
     nwg-look
     obsidian
+    playerctl # media keys in hyprland.lua
     # Plex's QtWebEngine GPU process can't create a shared EGL context on the
     # NVIDIA Wayland driver: the webview stays blank white and floods the log
     # with EGL_BAD_CONTEXT. The package's DISABLE_WAYLAND=1 is a no-op (the

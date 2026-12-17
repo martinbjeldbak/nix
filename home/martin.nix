@@ -1,14 +1,10 @@
 # ~/martin — Hjem user configuration.
 #
-# Replaces chezmoi. Before Arch was retired this file was deliberately
-# packages-only, because store symlinks under $HOME dangle on a system that
-# does not mount /nix. Nothing else mounts /home now, so every dotfile here is
-# a normal symlink into the store.
+# Every dotfile here is a normal symlink into the store: /home is only ever
+# mounted by this system, so nothing can end up reading a dangling link.
 #
 # Files live under ./files as plain files mirroring $HOME, so editing one is
-# exactly like editing a dotfile — then `just switch`. Templates from chezmoi
-# were rendered once (Linux, work_laptop = false) and are now static; the git
-# identity and the /opt/homebrew branches are gone with them.
+# exactly like editing a dotfile — then `just switch`.
 { pkgs, lib, ... }:
 let
   externals = import ./externals.nix { inherit pkgs; };
@@ -40,8 +36,8 @@ in
     user = "martin";
     directory = "/home/martin";
 
-    # Adopt the real files chezmoi left in place on the first activation rather
-    # than refusing to overwrite them.
+    # Adopt real files already present on the first activation rather than
+    # refusing to overwrite them.
     clobberFiles = true;
 
     packages = with pkgs; [
@@ -61,6 +57,7 @@ in
       mise
       neovim
       ripgrep
+      starship # prompt; .zshrc evals `starship init zsh`
       trash-cli
       zoxide
 
@@ -112,7 +109,6 @@ in
       yamllint
 
       # infra / k8s
-      age
       cilium-cli
       cmctl
       fluxcd
@@ -121,11 +117,9 @@ in
       kubectl
       kustomize
       k9s
-      opentofu
       restic
       sops
       talosctl
-      vals
 
       # networking / debugging
       iperf3
@@ -134,7 +128,6 @@ in
       tcpdump
 
       # misc tools
-      sqlitebrowser
       vscode-fhs
       yt-dlp
       yubikey-manager
@@ -144,9 +137,8 @@ in
     ];
 
     files = linkTree ./files "" // {
-      # Noctalia shell config. Validation is no longer part of the build
-      # (home-manager's module used to run `noctalia config validate`), so
-      # check by hand after editing: noctalia config validate
+      # Noctalia shell config. Nothing validates it at build time, so check by
+      # hand after editing: noctalia config validate
       ".config/noctalia/config.toml".source = ./noctalia/config.toml;
 
       # The active palette, declared here rather than chosen in the GUI:

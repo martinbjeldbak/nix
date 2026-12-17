@@ -13,11 +13,10 @@ let
 in
 {
   # --- RGB ----------------------------------------------------------------
-  # Replaces the root openrgb.service plus the user openrgb-server.service.
-  # NOTE: the NixOS module runs as root with state in /var/lib/OpenRGB. The
-  # Arch profiles were copied to /var/lib/OpenRGB/profiles/ (OpenRGB.json sits
-  # next to them), so the A1 comes up in the Catppuccin scene instead of its
-  # firmware rainbow until Home Assistant or a profile select takes over.
+  # The NixOS module runs the SDK server as root with state in /var/lib/OpenRGB.
+  # Profiles live in /var/lib/OpenRGB/profiles/ (OpenRGB.json sits next to
+  # them), so the A1 comes up in the Catppuccin scene instead of its firmware
+  # rainbow until Home Assistant or a profile select takes over.
   services.hardware.openrgb = {
     enable = true;
     server = {
@@ -45,8 +44,8 @@ in
   # ~/.local/share/moonshine/state.toml on purpose: it contains client
   # certificates and must not enter the Nix store.
   #
-  # Applications are ported from the Arch config. Commands use store paths
-  # because the old /usr/bin/... paths do not exist on NixOS.
+  # Commands are store paths, so they survive upgrades; nothing here relies on
+  # /usr/bin.
   services.moonshine = {
     enable = true;
     user = "martin";
@@ -178,8 +177,8 @@ in
   };
 
   # --- backups ------------------------------------------------------------
-  # Backrest has a package but no NixOS module, so replicate the Arch user unit
-  # as a system service running as martin. It reuses ~/.config/backrest.
+  # Backrest has a package but no NixOS module, so declare it here as a system
+  # service running as martin. It reuses ~/.config/backrest.
   systemd.services.backrest = {
     description = "Backrest backup orchestrator";
     wantedBy = [ "multi-user.target" ];

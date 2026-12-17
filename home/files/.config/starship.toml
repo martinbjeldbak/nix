@@ -47,41 +47,6 @@ base = "#303446"
 mantle = "#292c3c"
 crust = "#232634"
 
-#[os]
-#disabled = false
-#style = "bg:color_orange fg:color_fg0"
-#
-[os.symbols]
-Windows = "󰍲"
-Ubuntu = "󰕈"
-SUSE = ""
-Raspbian = "󰐿"
-Mint = "󰣭"
-Macos = "󰀵"
-Manjaro = ""
-Linux = "󰌽"
-Gentoo = "󰣨"
-Fedora = "󰣛"
-Alpine = ""
-Amazon = ""
-Android = ""
-Arch = "󰣇"
-Artix = "󰣇"
-CentOS = ""
-Debian = "󰣚"
-Redhat = "󱄛"
-RedHatEnterprise = "󱄛"
-
-#[username]
-#show_always = true
-#style_user = "bg:color_orange fg:color_fg0"
-#style_root = "bg:color_orange fg:color_fg0"
-#format = '[ $user ]($style)'
-#
-#[git_status]
-#style = "bg:color_aqua"
-#format = '[[($all_status$ahead_behind )](fg:color_fg0 bg:color_aqua)]($style)'
-#
 [nodejs]
 symbol = ""
 disabled = true

@@ -1,6 +1,5 @@
-# Noctalia shell — replaces Waybar, SwayNC, waypaper, hyprpaper, hyprlock,
-# hypridle and cliphist on corellia. Palette generation is Noctalia's own
-# ([theme] + [theme.templates]), which retired the matugen pipeline.
+# Noctalia shell on corellia. Palette generation is Noctalia's own
+# ([theme] + [theme.templates]).
 #
 # Started by noctalia.service (Type=notify) rather than from hyprland.lua, so
 # it is running before XDG autostart apps register with the systray.
@@ -35,7 +34,7 @@ launch_apps_as_systemd_services = true
 # "green" and an unusable diff view; "standard" keeps real red/green/yellow.
 terminal_colors = "standard"
 
-# ── Wallpaper: replaces hyprpaper + waypaper ─────────────────────────────────
+# ── Wallpaper ────────────────────────────────────────────────────────────────
 [wallpaper]
 enabled             = true
 directory           = "~/Pictures/wallpapers"
@@ -43,7 +42,7 @@ fill_mode           = "crop"
 transition          = ["fade"]
 transition_duration = 800
 
-# hyprpaper used to rotate this folder every 30 min (order = random-shuffle).
+# Rotate the folder every 30 min, in random order.
 [wallpaper.automation]
 enabled          = true
 interval_seconds = 1800
@@ -60,10 +59,9 @@ recursive        = false
 reserve_space = false
 
 # ── Bar: glanceable state only ───────────────────────────────────────────────
-# Deliberately NOT a Waybar port. Anything that already has an OSD (volume,
-# brightness) or its own panel (clipboard, session) is off the bar. What stays
-# is what you actually read at a glance, so it fits on every output without
-# truncating a window title.
+# Anything that already has an OSD (volume, brightness) or its own panel
+# (clipboard, session) is off the bar. What stays is what you actually read at
+# a glance, so it fits on every output without truncating a window title.
 [bar.main]
 position           = "top"
 layer              = "top"
@@ -85,17 +83,17 @@ end = ["media", "sysmon", "caffeine", "tray", "notifications", "control-center"]
 [widget.clock]
 format = "{:%H:%M}"
 
-# ── Notifications: replaces SwayNC (owns org.freedesktop.Notifications) ──────
+# ── Notifications: owns org.freedesktop.Notifications ────────────────────────
 [notification]
 enable_daemon = true
 layer         = "overlay"
 
-# ── Lock screen: replaces hyprlock ───────────────────────────────────────────
+# ── Lock screen ──────────────────────────────────────────────────────────────
 [lockscreen]
 enabled         = true
 blurred_desktop = false
 
-# ── Idle: replaces hypridle (was lock 600s, dpms off 660s, suspend 1800s) ────
+# ── Idle: lock 600s, screen off 660s, suspend 1800s ──────────────────────────
 [idle]
 behavior_order          = ["lock", "screen-off", "suspend"]
 pre_action_fade_seconds = 2.0
@@ -125,7 +123,7 @@ address     = "Sydney, NSW, Australia"
 [weather]
 unit = "metric"
 
-# ── Screenshots: replaces grimblast ─────────────────────────────────────────
+# ── Screenshots ──────────────────────────────────────────────────────────────
 # PRINT = whole screen, ALT+PRINT = focused window, SHIFT+PRINT = region (those
 # binds live in hyprland.lua and call `noctalia msg screenshot-*`).
 [shell.screenshot]
@@ -163,9 +161,11 @@ type = "notification"
 type = "session"
 
 # ── Calendar: read-only events in the control center ────────────────────────
-# Accounts are deliberately NOT declared here — they live in settings.toml,
-# written by Settings → Calendar → Accounts, because they carry an Apple ID, a
-# private ICS token and Secret Service credential keys, and this file is in git.
+# Accounts are deliberately NOT declared here: they carry an Apple ID, a private
+# ICS token and Secret Service credential keys, and this file is in git. The
+# hand-managed iCloud account lives in ~/.config/noctalia/accounts.toml (also
+# outside the repo); accounts created in the GUI stay in the state
+# settings.toml.
 [calendar]
 enabled         = true
 refresh_minutes = 15

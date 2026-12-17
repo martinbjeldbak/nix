@@ -1,9 +1,6 @@
-# Pinned sources for the Catppuccin theme archives that chezmoi used to
-# download at runtime (see .chezmoiexternal.toml in the old dotfiles repo).
-# Pinned by revision so a rebuild fetches the same bytes.
-#
-# The earlier brew of this config let chezmoi refresh these every week; here a
-# bump is a deliberate `just switch`. `nix flake update` does not touch them.
+# Pinned sources for the Catppuccin theme trees that Hjem links into $HOME.
+# Pinned by revision so a rebuild fetches the same bytes: a bump is a
+# deliberate `just switch`, and `nix flake update` does not touch them.
 { pkgs }:
 let
   catppuccin =

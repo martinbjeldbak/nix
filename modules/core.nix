@@ -27,8 +27,7 @@ in
   boot.loader = {
     efi.canTouchEfiVariables = true;
 
-    # Sole owner of the ESP since Arch retired; entries are pruned by
-    # configurationLimit.
+    # Sole owner of the ESP; entries are pruned by configurationLimit.
     systemd-boot = {
       enable = true;
       configurationLimit = 4;
@@ -55,9 +54,8 @@ in
   ];
 
   # zstd zram; the algorithm, the 50%-of-RAM cap and the priority are all
-  # nixpkgs defaults. The Arch box used 25%, which overflowed past ~6.5G of
-  # parked pages — at which point the kernel evicts page cache (i.e. game
-  # assets) instead.
+  # nixpkgs defaults. A smaller cap (25%) overflows past ~6.5G of parked pages,
+  # at which point the kernel evicts page cache (i.e. game assets) instead.
   zramSwap.enable = true;
 
   # On-disk overflow tier, deliberately left unprioritised so the kernel only
@@ -172,7 +170,7 @@ in
       "moonshine"
     ];
     openssh.authorizedKeys.keys = [
-      # From ~/.ssh/authorized_keys on the Arch install (1Password-backed key).
+      # 1Password-backed key.
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOjmGHQL/Lxf+6DWaVRaL6cwB5lLz8zYYhLpayuhFeO3 me@martinbjeldbak.com"
       # windows11
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJT8COxse6v5R1s66CsppcCgdhCNBQ/uPJd4f9eE2CNH windows11"
@@ -181,11 +179,10 @@ in
 
   # Home Assistant (the k8s pod at 192.168.20.21) suspends this box when the
   # "Gaming PC" switch is flipped in Apple Home: it SSHes in as homeassistant
-  # with /config/id_ed25519 and runs `systemctl suspend -i`. Both the account
-  # and the polkit rule were hand-made on Arch, not declared anywhere, so on
-  # NixOS sshd answered "Invalid user homeassistant" and the switch silently
-  # did nothing. uid 1001/gid 1003 match the preserved /home/homeassistant;
-  # createHome stays off because that dir already exists.
+  # with /config/id_ed25519 and runs `systemctl suspend -i`. The account has to
+  # be declared here, or sshd answers "Invalid user homeassistant" and the
+  # switch silently does nothing. uid 1001/gid 1003 match the preserved
+  # /home/homeassistant; createHome stays off because that dir already exists.
   #
   # The shell is a wrapper, not pkgs.bash: sshd runs `exec_command` through the
   # login shell non-interactively, so no rc file is read and the PATH stays

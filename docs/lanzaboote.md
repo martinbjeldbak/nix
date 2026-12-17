@@ -1,7 +1,6 @@
 # Lanzaboote / Secure Boot — deferred
 
-Status: unblocked — Arch retired December 2026. Not enabled yet. Lanzaboote is
-at v1.2.0.
+Status: not enabled yet. Lanzaboote is at v1.2.0.
 
 Lanzaboote signs NixOS kernels and initrds (as UKIs) and installs a signed
 systemd-boot, giving UEFI Secure Boot for NixOS. It can also do measured boot
@@ -15,10 +14,6 @@ via `systemd-pcrlock`.
   rather than on the NixOS disk. Lanzaboote does not care, but a signed UKI
   means the ESP now holds the only copy of the bootable kernel — worth having
   a live USB before flipping Secure Boot on.
-
-Previously blocking, now resolved by Arch's retirement: the ESP was shared
-with an unsigned Arch kernel, and Arch's `bootctl update` could have replaced
-the signed systemd-boot. Neither applies any more.
 
 ## Enabling it
 

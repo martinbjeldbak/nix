@@ -8,14 +8,8 @@ fi
 
 source "${ZINIT_HOME}/zinit.zsh"
 
-# Load starship theme
-# line 1: `starship` binary as command, from github release
-# line 2: starship setup at clone(create init.zsh, completion)
-# line 3: pull behavior same as clone, source init.zsh
-zinit ice as"command" from"gh-r" \
-          atclone"./starship init zsh > init.zsh; ./starship completions zsh > _starship" \
-          atpull"%atclone" src"init.zsh"
-zinit light starship/starship
+# Load starship theme (starship itself comes from Hjem's package list)
+eval "$(starship init zsh)"
 
 # Zsh plugins
 zinit light zsh-users/zsh-syntax-highlighting
@@ -27,15 +21,12 @@ zinit wait lucid atload'_zsh_autosuggest_start' light-mode for \
 # Snippets
 zinit snippet OMZP::git
 zinit snippet OMZP::gcloud
-zinit snippet OMZP::command-not-found
 zinit snippet OMZP::tmux
 zinit snippet OMZP::ssh
 zinit snippet OMZP::docker-compose
 zinit snippet OMZL::key-bindings.zsh
 zinit snippet OMZL::functions.zsh
 zinit snippet OMZL::termsupport.zsh
-
-zinit load atuinsh/atuin
 
 zinit wait lucid for \
   atinit"zicompinit; zicdreplay"  \
@@ -112,23 +103,10 @@ function y() {
 	rm -f -- "$tmp"
 }
 
-# Set tmux terminal title
-# Source: https://wiki.archlinux.org/title/Zsh
-# autoload -Uz add-zsh-hook
-# function xterm_title_precmd () {
-# 	print -Pn -- '\e]2;\a'
-# }
-# function xterm_title_preexec () {
-# 	print -Pn -- '\e]2;%# ' && print -n -- "${(q)1}\a"
-# }
-# if [[ "$TERM" == (Eterm*|alacritty*|aterm*|foot*|gnome*|konsole*|kterm*|putty*|rxvt*|screen*|wezterm*|tmux*|xterm*) ]]; then
-# 	add-zsh-hook -Uz precmd xterm_title_precmd
-# 	add-zsh-hook -Uz preexec xterm_title_preexec
-# fi
-
 # Shell integrations
 eval "$(zoxide init zsh --cmd cd)"
 eval "$(fzf --zsh)"
+# atuin from nixpkgs (the zinit plugin that cloned it is gone)
 eval "$(atuin init zsh)"
 
 # direnv + nix-direnv
