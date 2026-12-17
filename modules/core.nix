@@ -127,15 +127,22 @@ in
     # SSH, the unauthenticated OpenRGB SDK (6742) and the OpenCode web UI
     # (49374, password + one-time pairing link) are LAN-only.
     # 9898 = Backrest web UI (add here if you reach it from another host).
+    # 53317 = LocalSend (TCP for transfers, UDP for discovery multicast).
     #
     # Scoped to the onboard NIC's predictable name rather than opened on every
     # interface, because the X570 AORUS ELITE has no WiFi and enp5s0 is the only
     # way in. If that ever changes (USB/PCIe Ethernet, a renamed NIC), add the
-    # new interface here: these ports close silently otherwise.
+    # new interface here: these ports close silently otherwise. This is also
+    # why programs.localsend.openFirewall is off (modules/desktop.nix): that
+    # option opens its ports on every interface.
     interfaces."enp5s0".allowedTCPPorts = [
       22
       6742
       49374
+      53317
+    ];
+    interfaces."enp5s0".allowedUDPPorts = [
+      53317
     ];
   };
   services.openssh = {

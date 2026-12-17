@@ -232,6 +232,14 @@
   programs.solaar.enable = true; # adds the Logitech udev rules
   hardware.logitech.wireless.enable = true;
 
+  # LocalSend: AirDrop-like file transfer to phones and other machines on the
+  # LAN. openFirewall is off because the NixOS module opens 53317 on every
+  # interface; the port is scoped to enp5s0 in modules/core.nix like the rest.
+  programs.localsend = {
+    enable = true;
+    openFirewall = false;
+  };
+
   # --- fonts ---------------------------------------------------------------
   # defaultFonts makes plain "sans-serif"/"serif"/"monospace" requests resolve
   # to these families instead of DejaVu; without it only apps that name a font
