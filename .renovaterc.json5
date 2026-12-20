@@ -11,14 +11,13 @@
   nix: {
     enabled: true,
   },
-  // nixpkgs-unstable moves constantly; once a day is plenty.
-  schedule: ["* 0-5 * * *"],
+  // No `schedule` on purpose: Renovate's default is "at any time", so it may
+  // open and refresh PRs whenever its run lands, not just overnight.
   rebaseWhen: "conflicted",
   // Branch-ref inputs (nixpkgs, hjem) are refreshed by lock file
   // maintenance, which runs `nix flake update` and rewrites flake.lock.
   lockFileMaintenance: {
     enabled: true,
-    schedule: ["* 0-5 * * *"],
   },
   packageRules: [
     {
