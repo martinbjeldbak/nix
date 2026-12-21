@@ -52,7 +52,10 @@ machine.
   once by hand, enrolled with `--microsoft` so the GPU's option ROM stays
   bootable. NixOS leaves kernel lockdown off under Secure Boot, so the
   out-of-tree modules (`nvidia-open`, `it87`) still load. See the boot section
-  of `modules/core.nix`.
+  of `modules/core.nix`. The revocation list is not in the flake either: `dbx`
+  was seeded once with Microsoft's current list re-signed by the local KEK,
+  because this board rejects the 2010 timestamp Microsoft ships it with — a
+  reinstall falls back to the stale `dbxDefault` in the firmware.
 
 ## Usage
 
