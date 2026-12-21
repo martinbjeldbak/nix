@@ -47,6 +47,12 @@ machine.
 - **Tuned for latency, not benchmarks.** zram plus an unprioritised on-disk swap
   tier, BBR, sched_ext (`scx_lavd`), ntsync and a large `max_map_count`; see
   `modules/core.nix` and `modules/gaming.nix`.
+- **Secure Boot with self-signed keys.** Lanzaboote signs each generation's UKI
+  and systemd-boot with the keys `sbctl` keeps in `/var/lib/sbctl` — created
+  once by hand, enrolled with `--microsoft` so the GPU's option ROM stays
+  bootable. NixOS leaves kernel lockdown off under Secure Boot, so the
+  out-of-tree modules (`nvidia-open`, `it87`) still load. See the boot section
+  of `modules/core.nix`.
 
 ## Usage
 
@@ -91,9 +97,8 @@ formatted. If you are reinstalling over an existing system, remove leftover
 user units from `~/.config/systemd/user` (stale `graphical-session.target.wants`
 links included) — they can dangle or race with the NixOS services.
 
-Longer notes live in `docs/`: [Secure Boot](docs/lanzaboote.md),
-[yazi](docs/yazi.md), [keybinds](docs/keybinds.md), and
-[Hyprland via Hjem](docs/hyprland-hjem.md).
+Longer notes live in `docs/`: [yazi](docs/yazi.md),
+[keybinds](docs/keybinds.md), and [Hyprland via Hjem](docs/hyprland-hjem.md).
 
 ## License
 
