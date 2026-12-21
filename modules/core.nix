@@ -69,6 +69,27 @@ in
     pkiBundle = "/var/lib/sbctl";
   };
 
+  # Measured boot: the firmware's and the stub's measurements become a
+  # systemd-pcrlock policy (PCR 4 = UKI/kernel/initrd, PCR 7 = the Secure Boot
+  # policy), which is what lets the TPM attest to this exact boot chain rather
+  # than merely record it. Nothing consumes the policy yet — root and /home are
+  # unencrypted and there is no attestation server — so this buys tamper
+  # evidence and groundwork, not access control. Any boot-chain change rewrites
+  # it: lzbt re-runs make-policy on every switch and
+  # systemd-pcrlock-make-policy.service at boot. PCR 0/1/2 are deliberately left
+  # out because they churn on every BIOS update. The policy itself lives in
+  # /var/lib/{systemd/pcrlock.json,pcrlock.d}, outside the flake.
+  #
+  # 4 generations is also the hard ceiling pcrlock allows on the ESP (asserted
+  # by the module, and why configurationLimit stays at 4 above).
+  boot.lanzaboote.measuredBoot = {
+    enable = true;
+    pcrs = [
+      4
+      7
+    ];
+  };
+
   # boot.kernelPackages is left at the NixOS default (pkgs.linuxPackages): the
   # lowest-risk choice with nvidia-open, whose module can lag behind
   # linuxPackages_latest. Set boot.kernelPackages = pkgs.linuxPackages_latest
