@@ -116,6 +116,9 @@ enabled        = true
 # ── Location: feeds Weather, Night Light and Theme auto ─────────────────────
 # Resolution order is auto_locate (IP, sent to noctalia.dev) -> address
 # (geocoded) -> manual latitude/longitude. A fixed address keeps the IP local.
+# The exact location is set once in Settings -> Location: Noctalia writes it to
+# ~/.local/state/noctalia/settings.toml, which loads after this file and wins,
+# and that path is never tracked here.
 [location]
 auto_locate = false
 address     = "Sydney, NSW, Australia"
@@ -184,13 +187,42 @@ show_events_card = true
 show_week_numbers = true
 
 # ── Palette for apps outside the shell ──────────────────────────────────────
-# One user template: Hyprland's palette module. Outputs are generated, NOT
-# declared in home/files, so Hjem never fights the generator (the themes
+# User templates: Hyprland, tmux, delta and starship. Outputs are generated,
+# NOT declared in home/files, so Hjem never fights the generator (the themes
 # directory itself is not linked, only the four Catppuccin files in it).
+#
+# Four tools cannot read the palette themselves and used to
+# be pinned to Catppuccin Frappé, i.e. they kept dark accents after the desktop
+# switched to light. Each input file lives in home/noctalia/templates (linked by
+# Hjem, mode 0644 -- hooks are therefore run through `bash`).
 [theme.templates.user.hyprland]
 input_path  = "~/.config/noctalia/templates/hyprland.lua"
 output_path = "~/.config/hypr/themes/noctalia.lua"
 post_hook   = "hyprctl reload"
+
+# tmux: styles only. modules/tmux.nix sources this file last and composes the
+# status bar *content* itself, so the palette owns the colours and the NixOS
+# module owns the layout. A server that is already running only picks the new
+# styles up when the file is sourced again, which is what the hook does.
+[theme.templates.user.tmux]
+input_path  = "~/.config/noctalia/templates/tmux.conf"
+output_path = "~/.config/tmux/themes/noctalia.conf"
+post_hook   = "bash ~/.config/noctalia/hooks/tmux-reload.sh"
+hook_async  = false
+
+# delta: ~/.config/git/config includes the output as its last include, so the
+# features here win over the [delta] section above it. delta reads the file on
+# every invocation, so a mode flip needs no hook.
+[theme.templates.user.delta]
+input_path_modes = { dark = "~/.config/noctalia/templates/delta-dark.gitconfig", light = "~/.config/noctalia/templates/delta-light.gitconfig" }
+output_path = "~/.config/git/delta-mode.gitconfig"
+
+# starship: no include mechanism, so the whole prompt config is rendered here
+# instead of being linked from home/files. starship re-reads it on every prompt,
+# so again no hook.
+[theme.templates.user.starship]
+input_path  = "~/.config/noctalia/templates/starship.toml"
+output_path = "~/.config/starship.toml"
 
 # Ghostty is handled by the built-in catalog instead ("ghostty" in
 # theme.templates.builtin_ids, set via Settings → Templates): it writes the same

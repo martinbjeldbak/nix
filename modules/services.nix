@@ -197,6 +197,58 @@ in
     };
   };
 
+  # --- notes backup -------------------------------------------------------
+  # The Obsidian vault in ~/Documents/main is a git repo (martinbjeldbak/notes,
+  # private). The Obsidian Git plugin used to commit it, but syncing signs in
+  # through the 1Password agent, and the vault locks — so it asked for the
+  # master password on nearly every sync and eventually stopped committing
+  # altogether (last push 2026-11-08). This timer does the same job from
+  # outside the editor, using a deploy key scoped to that one repo (write
+  # access, no passphrase, no keyring), so it never needs a human. The plugin's
+  # own auto-backup is switched off so the two cannot race on the same index.
+  systemd.user.services.notes-backup = {
+    description = "Commit and push the Obsidian notes vault";
+    path = with pkgs; [
+      git
+      openssh
+      coreutils
+    ];
+    environment.GIT_SSH_COMMAND = "${lib.getExe' pkgs.openssh "ssh"} -i /home/martin/.ssh/id_ed25519_notes_backup -o IdentitiesOnly=yes -o IdentityAgent=none";
+    serviceConfig = {
+      Type = "oneshot";
+      WorkingDirectory = "/home/martin/Documents/main";
+      ExecStart = pkgs.writeShellScript "notes-backup" ''
+        set -euo pipefail
+
+        # Untracked files count too: new notes start life untracked.
+        if [ -z "$(git status --porcelain)" ]; then
+          echo "notes-backup: nothing to commit"
+          exit 0
+        fi
+
+        git add -A
+        # Vault history is unsigned; signing would need the 1Password agent.
+        git -c commit.gpgsign=false commit -m "vault backup: $(date '+%Y-%m-%d %H:%M:%S')"
+
+        # Another machine may have pushed in the meantime; keep history linear.
+        git pull --rebase --autostash --quiet origin main
+        git push --quiet origin main
+        echo "notes-backup: pushed $(git rev-parse --short HEAD)"
+      '';
+    };
+  };
+
+  systemd.user.timers.notes-backup = {
+    description = "Hourly commit and push of the notes vault";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "hourly";
+      # Catch up after a shutdown instead of waiting for the next full hour.
+      Persistent = true;
+      RandomizedDelaySec = 120;
+    };
+  };
+
   services.avahi = {
     enable = true;
     nssmdns4 = true;

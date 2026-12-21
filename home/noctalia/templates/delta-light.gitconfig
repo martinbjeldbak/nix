@@ -1,0 +1,4 @@
+# delta in light mode: see delta-dark.gitconfig for why this file exists.
+[delta]
+  features = catppuccin-latte decorations
+  syntax-theme = Catppuccin Latte

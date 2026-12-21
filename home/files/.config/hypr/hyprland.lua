@@ -185,6 +185,16 @@ hl.config({
     -- the game's geometry: flashing and/or black windows, plus a VRR toggle on
     -- every round trip (vrr = 2 is fullscreen-only). 0 keeps the game fullscreen.
     on_focus_under_fullscreen = 0,
+
+    -- Both default to false, which means input cannot wake a DPMS-off panel at
+    -- all. That matters on resume: if the output was already DPMS-off when the
+    -- machine suspended (Noctalia blanks it after 11 min idle), aquamarine
+    -- restores the CRTC but never re-enables the connector's DPMS, so the screen
+    -- stays black while the session runs on -- and keypresses and mouse moves
+    -- did nothing to bring it back until wlr-randr forced it. The wake-display
+    -- unit in modules/desktop.nix is the other half of this fix.
+    key_press_enables_dpms  = true,
+    mouse_move_enables_dpms = true,
   },
 })
 

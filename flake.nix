@@ -8,6 +8,12 @@
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Native RuneLite launcher for Jagex accounts (no Chromium/CEF).
+    rlshim = {
+      url = "github:RdrSeraphim/rlshim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

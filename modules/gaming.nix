@@ -2,11 +2,45 @@
 # max_map_count.
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
 }:
 
+let
+  # rlshim: native RuneLite launcher for Jagex accounts, no Chromium/CEF.
+  # - Forced onto its encrypted file vault: the libsecret lookup hangs here
+  #   (no unlock prompt ever appears), which left the launcher silent.
+  # - Given its own JDK so RuneLite doesn't depend on `java` in the session PATH.
+  # - Given a GL library path: the client dlopens librlawt.so from /tmp, which
+  #   links libGL.so.1, and NixOS has no /usr/lib or ld.so cache to resolve it
+  #   (117 HD dies with UnsatisfiedLinkError without this). /run/opengl-driver
+  #   lets libglvnd pick the NVIDIA GLX vendor.
+  rlshim = pkgs.symlinkJoin {
+    name = "rlshim";
+    paths = [ inputs.rlshim.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/rlshim \
+        --set RLSHIM_CREDENTIAL_BACKEND vault \
+        --prefix PATH : ${pkgs.jdk21}/bin \
+        --prefix LD_LIBRARY_PATH : "${
+          pkgs.lib.makeLibraryPath [
+            pkgs.libglvnd
+            pkgs.libx11
+            pkgs.libxext
+            pkgs.libxrandr
+            pkgs.libxcursor
+            pkgs.libxi
+            pkgs.libxfixes
+            pkgs.libxrender
+            pkgs.libxxf86vm
+          ]
+        }:/run/opengl-driver/lib"
+    '';
+  };
+in
 {
   # udev rules for controllers / Steam hardware.
   hardware.steam-hardware.enable = true;
@@ -61,6 +95,9 @@
     gamescope
     steam-run
     wowup-cf
+    # Native Jagex-account launcher for RuneLite. Bolt (CEF) and the official
+    # launcher (Electron) both fail to load their UI on this machine.
+    rlshim
 
     # Emulation
     dolphin-emu

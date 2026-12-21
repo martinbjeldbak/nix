@@ -116,6 +116,62 @@
     };
   };
 
+  # Resuming from sleep with the output already DPMS-off leaves the panel black:
+  # aquamarine restores the CRTC but never re-enables the connector's DPMS, and
+  # Hyprland then keeps its remembered "off" state. Nothing forces a transition
+  # later, so the session stays invisible until someone runs wlr-randr by hand.
+  # misc.key_press_enables_dpms in hyprland.lua covers the input path; this pair
+  # covers the resume path.
+  #
+  # wlr-randr speaks wlr-output-power-management, so the request goes through the
+  # compositor instead of poking DRM directly, and an explicit off -> on is used
+  # because a bare "on" is skipped while Hyprland's dpmsStatus is stale (it can
+  # report DPMS on while the panel is in fact dark).
+  systemd.user.services.wake-display = {
+    description = "Re-enable the DP-3 output after resume from sleep";
+    serviceConfig = {
+      # oneshot runs multiple ExecStart lines in order.
+      Type = "oneshot";
+      ExecStart = [
+        "${pkgs.coreutils}/bin/sleep 1" # let the CRTC restore settle first
+        "-${pkgs.wlr-randr}/bin/wlr-randr --output DP-3 --off"
+        "${pkgs.coreutils}/bin/sleep 0.5"
+        "${pkgs.wlr-randr}/bin/wlr-randr --output DP-3 --on"
+      ];
+    };
+  };
+
+  # The user manager has no suspend.target (checked: systemd ships it only in the
+  # system instance), so the resume hook has to be a system unit that asks the
+  # user manager to run the unit above. Doing it that way keeps the Wayland
+  # environment where uwsm put it: WAYLAND_DISPLAY is already exported into the
+  # user manager, so nothing here has to guess the socket name.
+  systemd.services.wake-display = {
+    description = "Wake the display after resume from sleep";
+    after = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+      "suspend-then-hibernate.target"
+    ];
+    wantedBy = [
+      "suspend.target"
+      "hibernate.target"
+      "hybrid-sleep.target"
+      "suspend-then-hibernate.target"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      # Resolve the uid at runtime: users.users.martin has no explicit uid here,
+      # so config.users.users.martin.uid evaluates to null at build time.
+      ExecStart = pkgs.writeShellScript "wake-display-trigger" ''
+        exec ${pkgs.util-linux}/bin/runuser -u ${config.users.users.martin.name} -- env \
+          XDG_RUNTIME_DIR=/run/user/$(${pkgs.coreutils}/bin/id -u ${config.users.users.martin.name}) \
+          ${pkgs.systemd}/bin/systemctl --user start wake-display.service
+      '';
+    };
+  };
+
   # Syncthing as a user unit: it picks up the existing identity and config.xml
   # from XDG state (~/.local/state/syncthing) because it runs with HOME set to
   # martin's home. No config is generated here; the GUI and API own config.xml.

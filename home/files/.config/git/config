@@ -92,6 +92,11 @@
   diffFilter = delta --color-only
 
 [delta]
+  # Colours follow the desktop's light/dark mode through the *last* include
+  # below (~/.config/git/delta-mode.gitconfig, rendered by Noctalia): the same
+  # keys set later win. These two lines are the fallback for the case where that
+  # file does not exist yet, e.g. a git command run before Noctalia's first
+  # template render.
   features = catppuccin-frappe decorations # line-numbers
   # Named explicitly even though the feature sets it: the feature also sets
   # dark = true, and that resets the syntax theme to delta's default.
@@ -104,8 +109,15 @@
   file-style = bold yellow ul
   file-decoration-style = none
 
+# The Catppuccin delta features themselves (four flavours, each with blended
+# minus/plus backgrounds and a matching bat syntax theme).
 [include]
   path = "~/.local/share/delta-catppuccin/catppuccin.gitconfig"
+
+# Last include wins: Noctalia writes the flavour for the active theme mode here
+# (catppuccin-latte in light mode, catppuccin-frappe in dark).
+[include]
+  path = "~/.config/git/delta-mode.gitconfig"
 
 # --- GitHub -----------------------------------------------------------------
 # `gh auth git-credential` supplies HTTPS credentials for GitHub. The path is

@@ -148,10 +148,21 @@ in
       ".config/noctalia/palettes/catppuccin-frappe.json".source =
         ./noctalia/palettes/catppuccin-frappe.json;
 
-      # Palette template used by [theme.templates.user.hyprland]. Its output
-      # (~/.config/hypr/themes/noctalia.lua) is written by Noctalia at
-      # runtime, which is why ~/.config/hypr/themes is not a directory link.
+      # Palette templates used by [theme.templates.user.*]. Their outputs
+      # (~/.config/hypr/themes/noctalia.lua, ~/.config/tmux/themes/noctalia.conf,
+      # ~/.config/git/delta-mode.gitconfig, ~/.config/starship.toml) are written
+      # by Noctalia at runtime, which is why those directories are not directory
+      # links and why ~/.config/starship.toml is no longer a file in ./files.
       ".config/noctalia/templates/hyprland.lua".source = ./noctalia/templates/hyprland.lua;
+      ".config/noctalia/templates/tmux.conf".source = ./noctalia/templates/tmux.conf;
+      ".config/noctalia/templates/delta-dark.gitconfig".source =
+        ./noctalia/templates/delta-dark.gitconfig;
+      ".config/noctalia/templates/delta-light.gitconfig".source =
+        ./noctalia/templates/delta-light.gitconfig;
+      ".config/noctalia/templates/starship.toml".source = ./noctalia/templates/starship.toml;
+      # Runs as the tmux template's post_hook. Not executable in the store, so
+      # the hook invokes it as `bash <path>`.
+      ".config/noctalia/hooks/tmux-reload.sh".source = ./noctalia/hooks/tmux-reload.sh;
 
       # Catppuccin Hyprland palette, linked file by file so the directory
       # stays writable for the generated noctalia.lua.

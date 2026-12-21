@@ -1,0 +1,15 @@
+# delta in dark mode: see delta-light.gitconfig for the light twin.
+#
+# Noctalia renders one of the two into ~/.config/git/delta-mode.gitconfig from
+# the active theme mode, and ~/.config/git/config includes that file last, so
+# its features replace the ones in the [delta] section above the include. delta
+# reads its config on every invocation, so a mode flip is live: no hook.
+#
+# The colours themselves come from ~/.local/share/delta-catppuccin
+# (externals.delta), which defines catppuccin-latte/frappe as delta features
+# including the blended minus/plus backgrounds and the matching bat
+# syntax-theme. The syntax-theme has to be named explicitly as well: the
+# feature sets dark = true, and that alone resets the syntax theme.
+[delta]
+  features = catppuccin-frappe decorations
+  syntax-theme = Catppuccin Frappe

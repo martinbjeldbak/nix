@@ -36,10 +36,31 @@
         "type": "github"
       }
     },
+    "rlshim": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795999916,
+        "narHash": "sha256-0p3OvttdFgeWIWf4pX2d2yrXP3UayzD/XyNILjHzTFs=",
+        "owner": "RdrSeraphim",
+        "repo": "rlshim",
+        "rev": "0cc379dec32fb4b082c2e925a935a46d63644602",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RdrSeraphim",
+        "repo": "rlshim",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "hjem": "hjem",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "rlshim": "rlshim"
       }
     }
   },
