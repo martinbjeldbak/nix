@@ -279,9 +279,8 @@
     };
   };
 
-  # keyd drops privileges to this group at startup and warns when it is
-  # missing; nixpkgs' module does not create it.
   users.groups.keyd = { };
+  systemd.services.keyd.serviceConfig.Group = "keyd";
 
   # --- GIO/GVFS for GTK apps and portals ------------------------------------
   # gnome-keyring is deliberately not enabled: oo7 below owns
