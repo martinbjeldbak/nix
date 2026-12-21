@@ -24,19 +24,49 @@ in
   system.stateVersion = "26.11";
 
   # --- boot ---------------------------------------------------------------
+  #
+  # Secure Boot via lanzaboote. It takes over the ESP (boot.loader.external):
+  # each generation becomes a signed UKI in /boot/EFI/Linux, alongside a
+  # signed copy of systemd-boot, and stale entries are pruned by the same
+  # configurationLimit as before.
+  #
+  # The signing keys are deliberately not in the flake. `sbctl create-keys`
+  # writes them to /var/lib/sbctl (root-only), which is why enabling this on a
+  # fresh install is a manual second step: lzbt signs at install time, so the
+  # keys have to exist before the first switch that enables it, and the
+  # firmware has to be in Setup Mode (`sbctl enroll-keys --microsoft`) before
+  # Secure Boot is switched on in the BIOS. Keeping the Microsoft keys is what
+  # lets the RTX 3080's signed option ROM load.
+  #
+  # Nothing else changes under Secure Boot: nixpkgs leaves
+  # CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT unset, so the kernel does not enter
+  # lockdown and the out-of-tree modules (nvidia-open, it87, openrazer,
+  # ntsync) keep loading. The chain that is actually verified stops at the UKI.
+  #
+  # The ESP lives on nvme1n1p1 (1 GB) and now holds the only bootable kernel,
+  # so keep a live USB around; a UKI is ~45 MB and four of them fit comfortably.
   boot.loader = {
     efi.canTouchEfiVariables = true;
 
-    # Sole owner of the ESP; entries are pruned by configurationLimit.
+    # Lanzaboote installs the loader now, so the systemd-boot module must stay
+    # off or both would write to the ESP. The two options below are still the
+    # source of truth: lanzaboote copies `editor` into loader.conf and defaults
+    # its own configurationLimit to this one.
     systemd-boot = {
-      enable = true;
-      configurationLimit = 4;
+      enable = lib.mkForce false;
 
       # NixOS defaults this to true: without it anyone standing at the boot menu
       # can add init=/bin/sh and walk away with a root shell. Recovery is still
       # a live ISO away.
       editor = false;
+
+      configurationLimit = 4;
     };
+  };
+
+  boot.lanzaboote = {
+    enable = true;
+    pkiBundle = "/var/lib/sbctl";
   };
 
   # boot.kernelPackages is left at the NixOS default (pkgs.linuxPackages): the
@@ -270,5 +300,9 @@ in
     # Makes /run/current-system/sw/bin/homeassistant-shell exist, which is what
     # the HA account's shellPath resolves to.
     haShell
+
+    # Secure Boot debugging: `sbctl status`, `sbctl verify`, `sbctl enroll-keys`.
+    # The keys themselves live in /var/lib/sbctl, not in the flake.
+    sbctl
   ];
 }

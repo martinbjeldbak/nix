@@ -9,6 +9,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Secure Boot: signs every generation's UKI and systemd-boot itself with
+    # the local sbctl keys. Pinned to a release tag so Renovate can bump it.
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/v1.2.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Native RuneLite launcher for Jagex accounts (no Chromium/CEF).
     rlshim = {
       url = "github:RdrSeraphim/rlshim";
