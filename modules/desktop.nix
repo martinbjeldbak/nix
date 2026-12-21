@@ -23,6 +23,10 @@
     passwordlessSyncUsers = [ "martin" ];
 
     settings = {
+      # Start on this account's password step instead of the user picker;
+      # Esc returns to the picker.
+      user.default = "martin";
+
       # Matches XCURSOR_SIZE=24 in ~/.config/uwsm/env and the GTK settings
       # (both deployed by Hjem), so the pointer does not change size at login.
       cursor.size = 24;
@@ -180,6 +184,10 @@
     documentation = [ "man:syncthing(1)" ];
     after = [ "network.target" ];
     wantedBy = [ "default.target" ];
+    # User units are global: the greeter's manager (uid 997, HOME=/var/empty)
+    # starts them too and cannot create ~/.local, so it failed five times per
+    # boot until start-limit-hit.
+    unitConfig.ConditionUser = "martin";
     serviceConfig = {
       ExecStart = "${pkgs.syncthing}/bin/syncthing serve --no-browser --no-restart --no-upgrade --gui-address=127.0.0.1:8384";
       Restart = "on-failure";
@@ -209,6 +217,8 @@
   systemd.user.services.bat-cache = {
     description = "Rebuild bat's theme cache";
     wantedBy = [ "default.target" ];
+    # See syncthing above: skip it in the greeter's manager.
+    unitConfig.ConditionUser = "martin";
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${pkgs.bat}/bin/bat cache --build";
@@ -268,6 +278,10 @@
       settings.main.capslock = "esc";
     };
   };
+
+  # keyd drops privileges to this group at startup and warns when it is
+  # missing; nixpkgs' module does not create it.
+  users.groups.keyd = { };
 
   # --- GIO/GVFS for GTK apps and portals ------------------------------------
   # gnome-keyring is deliberately not enabled: oo7 below owns

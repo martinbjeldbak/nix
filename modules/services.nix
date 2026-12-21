@@ -176,6 +176,16 @@ in
     };
   };
 
+  # The module starts the unit from multi-user.target, which can beat logind's
+  # runtime directory: it then aborts with "Runtime directory does not exist:
+  # /run/user/1000" and only succeeds on Restart=always. Order it after the
+  # directory instead. The instance is named after the user, not the uid, so
+  # %i cannot be used here; 1000 is the uid update-users-groups assigns.
+  systemd.services."moonshine@martin" = {
+    wants = [ "user-runtime-dir@1000.service" ];
+    after = [ "user-runtime-dir@1000.service" ];
+  };
+
   # --- backups ------------------------------------------------------------
   # Backrest has a package but no NixOS module, so declare it here as a system
   # service running as martin. It reuses ~/.config/backrest.
@@ -208,6 +218,9 @@ in
   # own auto-backup is switched off so the two cannot race on the same index.
   systemd.user.services.notes-backup = {
     description = "Commit and push the Obsidian notes vault";
+    # User units are global; the greeter's manager must not run this. Its timer
+    # still starts there, but the service is skipped.
+    unitConfig.ConditionUser = "martin";
     path = with pkgs; [
       git
       openssh

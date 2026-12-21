@@ -239,20 +239,21 @@ in
   # "Gaming PC" switch is flipped in Apple Home: it SSHes in as homeassistant
   # with /config/id_ed25519 and runs `systemctl suspend -i`. The account has to
   # be declared here, or sshd answers "Invalid user homeassistant" and the
-  # switch silently does nothing. uid 1001/gid 1003 match the preserved
-  # /home/homeassistant; createHome stays off because that dir already exists.
+  # switch silently does nothing. It is a machine account with no home
+  # directory, like sshd/nscd; the key below lands in
+  # /etc/ssh/authorized_keys.d/homeassistant.
   #
   # The shell is a wrapper, not pkgs.bash: sshd runs `exec_command` through the
   # login shell non-interactively, so no rc file is read and the PATH stays
   # sshd's compiled-in /usr/bin:/bin:/usr/sbin:/sbin (which on NixOS has
   # neither systemctl nor pkcheck). Prepending the system profile fixes it
   # without touching sshd's PATH for every other SSH session.
-  users.groups.homeassistant.gid = 1003;
+  users.groups.homeassistant.gid = 982;
   users.users.homeassistant = {
     isSystemUser = true;
-    uid = 1001;
+    uid = 982;
     group = "homeassistant";
-    home = "/home/homeassistant";
+    home = "/var/empty";
     createHome = false;
     shell = haShell;
     openssh.authorizedKeys.keys = [

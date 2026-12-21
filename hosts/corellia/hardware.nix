@@ -98,12 +98,14 @@
   };
 
   # ESP lives on the second disk alongside /home; NixOS owns it now.
+  # 0077 rather than 0022: bootctl refuses to accept the random seed on a
+  # world-accessible ESP ("security hole" at every boot).
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/FCF9-A890";
     fsType = "vfat";
     options = [
-      "fmask=0022"
-      "dmask=0022"
+      "fmask=0077"
+      "dmask=0077"
     ];
   };
 
