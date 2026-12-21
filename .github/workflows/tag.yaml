@@ -1,0 +1,80 @@
+---
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+# Monthly tags in YYYY.M.patch form: the first run of a month starts at patch 0,
+# later runs in the same month increment it. Adapted from onedr0p/home-ops.
+#
+# Upstream mints the tag with a GitHub App token loaded from 1Password; this
+# repo deliberately has no secrets, so it uses the workflow's own GITHUB_TOKEN
+# with `contents: write` instead (tags it creates do not trigger other
+# workflows, which is fine: there is no release pipeline).
+name: Tag
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: 0 0 1 * * # 00:00 UTC on the 1st
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: Tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Determine next tag
+        id: next
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          result-encoding: string
+          script: |
+            const { data: tags } = await github.rest.repos.listTags({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 1,
+            });
+
+            const prevTag = tags[0]?.name || "0.0.0"; // no tags yet
+            const [prevMajor, prevMinor, prevPatch] = prevTag.split(".").map(Number);
+            const now = new Date();
+            const thisMonth = `${now.getFullYear()}.${now.getMonth() + 1}`; // months are 0-indexed
+            const patch = `${prevMajor}.${prevMinor}` === thisMonth ? prevPatch + 1 : 0;
+
+            core.info(`Previous tag: ${prevTag}`);
+            core.info(`Next tag: ${thisMonth}.${patch}`);
+            return `${thisMonth}.${patch}`;
+
+      - name: Create tag
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          TAG_NAME: ${{ steps.next.outputs.result }}
+        with:
+          script: |
+            const tagName = process.env.TAG_NAME;
+
+            // Annotated tag on the commit the run was started from, then the
+            // ref that actually makes it a tag.
+            const tag = await github.rest.git.createTag({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              tag: tagName,
+              message: tagName,
+              object: context.sha,
+              type: "commit",
+            });
+
+            await github.rest.git.createRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: `refs/tags/${tagName}`,
+              sha: tag.data.sha,
+            });
+
+            core.info(`Tagged ${context.sha} as ${tagName}`);
