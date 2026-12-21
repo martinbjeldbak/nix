@@ -15,7 +15,7 @@ I use Hyprland and Wayland and have done my best to avoid X11.
 | CPU     | Ryzen 7 5800X                                           |
 | GPU     | RTX 3080 (GA102)                                        |
 | Board   | Gigabyte X570 AORUS ELITE                               |
-| Disks   | 970 EVO Plus for NixOS root & 980 PRO for ESP + `/home` |
+| Disks   | 970 EVO Plus (ESP, root, `/nix`) + 980 PRO (`/home`)    |
 | Cooling | MasterLiquid 240 Atmos, curves managed by CoolerControl |
 | RGB     | OpenRGB: A1 ARGB controller, GPU, X570 board, mice      |
 
@@ -25,16 +25,11 @@ I use Hyprland and Wayland and have done my best to avoid X11.
   `home/files` mirrors `$HOME` as plain files and `home/martin.nix` links them
   one by one; the Catppuccin theme trees are pinned derivations in
   `home/externals.nix`. See `docs/hyprland-hjem.md`.
-- **disko only ever touches `nvme0n1`.** The ESP and `/home` on `nvme1n1` are
-  mounted by UUID and never formatted. A read-only btrfs snapshot,
-  `@arch-backup`, still sits on `nvme1n1p2` holding roughly 69G of the previous
-  install; drop it once nothing is left to recover:
-
-  ```bash
-  sudo mount -o subvolid=5 /dev/nvme1n1p2 /mnt/p2
-  sudo btrfs subvolume delete /mnt/p2/@arch-backup
-  sudo umount /mnt/p2
-  ```
+- **disko owns the OS disk; `/home` is off limits.** `nvme0n1` is declared in
+  full in `hosts/corellia/disko.nix` — ESP, root and `/nix` — so that disk
+  boots and runs on its own. `/home` lives on the 980 PRO, is mounted by UUID
+  from `hardware.nix`, and is never formatted: keeping it out of disko is what
+  makes `--mode destroy,format,mount` safe to run.
 
 ## Usage
 
@@ -54,8 +49,8 @@ The `justfile` wraps the common operations:
 
 ## Install
 
-From the live ISO: copy the repo to `/tmp`, let disko format only `nvme0n1`,
-mount the ESP and `/home` by UUID, then `nixos-install`:
+From the live ISO: copy the repo to `/tmp`, let disko format `nvme0n1` (ESP,
+root and `/nix`), mount `/home` by UUID, then `nixos-install`:
 
 ```bash
 nix run github:nix-community/disko/latest -- \
@@ -63,8 +58,9 @@ nix run github:nix-community/disko/latest -- \
 nixos-install --flake /tmp/corellia-nixos#corellia --root /mnt
 ```
 
-`/home` is a separate btrfs subvolume on the second disk and is never
-formatted. If you are reinstalling over an existing system, remove leftover
+`/home` is a separate btrfs subvolume on the second disk, mounted by hand and
+never formatted — disko deliberately knows nothing about that disk. If you are
+reinstalling over an existing system, remove leftover
 user units from `~/.config/systemd/user` (stale `graphical-session.target.wants`
 links included) — they can dangle or race with the NixOS services.
 

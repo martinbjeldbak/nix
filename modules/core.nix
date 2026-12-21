@@ -43,8 +43,9 @@ in
   # lockdown and the out-of-tree modules (nvidia-open, it87, openrazer,
   # ntsync) keep loading. The chain that is actually verified stops at the UKI.
   #
-  # The ESP lives on nvme1n1p1 (1 GB) and now holds the only bootable kernel,
-  # so keep a live USB around; a UKI is ~45 MB and four of them fit comfortably.
+  # The ESP lives on nvme0n1p2 (1 GB), the same disk as root, so the 970 EVO
+  # Plus boots on its own. Keep a live USB around anyway; a UKI is ~45 MB and
+  # four of them fit comfortably.
   boot.loader = {
     efi.canTouchEfiVariables = true;
 

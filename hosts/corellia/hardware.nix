@@ -10,7 +10,8 @@
 #
 # Layout this expects:
 #   nvme0n1p1  btrfs LABEL=NIXOS   -> /  (subvol @nixos), /nix (subvol @nix)
-#   nvme1n1p1  vfat  ESP           -> /boot
+#   nvme0n1p2  vfat  ESP           -> /boot  (partlabel disk-nixos-esp)
+#   nvme1n1p1  vfat  old ESP       -> unused (retired, kept for rollback)
 #   nvme1n1p2  btrfs               -> /home (subvol @home)
 {
   config,
@@ -97,11 +98,14 @@
     ];
   };
 
-  # ESP lives on the second disk alongside /home; NixOS owns it now.
+  # The ESP lives on the OS disk itself (nvme0n1p2), so the 970 EVO Plus boots
+  # on its own and the 980 PRO is data only. Addressed by partlabel rather than
+  # UUID because a reinstall recreates the filesystem but keeps the label that
+  # disko assigns.
   # 0077 rather than 0022: bootctl refuses to accept the random seed on a
   # world-accessible ESP ("security hole" at every boot).
   fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/FCF9-A890";
+    device = "/dev/disk/by-partlabel/disk-nixos-esp";
     fsType = "vfat";
     options = [
       "fmask=0077"
