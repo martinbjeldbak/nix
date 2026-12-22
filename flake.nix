@@ -28,6 +28,12 @@
       url = "github:RdrSeraphim/rlshim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Native Rust launcher for WoW.
+    lightforge = {
+      url = "github:LightforgeProject/lightforge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

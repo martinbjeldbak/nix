@@ -95,6 +95,11 @@ in
     gamescope
     steam-run
     wowup-cf
+    # WoW without Battle.net or Steam. The flake's default package wraps the
+    # GUI in steam-run-free so Proton finds a 32-bit loader (steam-run would
+    # pull in the unfree Steam package). `lightforge-cli` is also available
+    # if we ever want the CLI without the GUI.
+    inputs.lightforge.packages.${pkgs.stdenv.hostPlatform.system}.default
     # Native Jagex-account launcher for RuneLite. Bolt (CEF) and the official
     # launcher (Electron) both fail to load their UI on this machine.
     rlshim

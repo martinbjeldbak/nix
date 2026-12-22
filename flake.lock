@@ -95,6 +95,26 @@
         "type": "github"
       }
     },
+    "lightforge": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797442851,
+        "narHash": "sha256-gDru+HE47QOwhbhUiy/HTPHsSKRaLtbZyaQywj+kRkU=",
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "rev": "40cb0efe8449087183b4e6505bd0ca2cb91458e5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "LightforgeProject",
+        "repo": "lightforge",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797333387,
@@ -158,6 +178,7 @@
         "disko": "disko",
         "hjem": "hjem",
         "lanzaboote": "lanzaboote",
+        "lightforge": "lightforge",
         "nixpkgs": "nixpkgs",
         "rlshim": "rlshim"
       }
