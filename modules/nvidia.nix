@@ -1,6 +1,7 @@
 # NVIDIA RTX 3080 (GA102), open kernel modules, Wayland-friendly: modeset,
 # PreserveVideoMemoryAllocations and the suspend/resume hooks.
 {
+  config,
   ...
 }:
 
@@ -27,6 +28,40 @@
     powerManagement.enable = true;
 
     # branch defaults to "stable"; set hardware.nvidia.branch to pin another.
+
+    # 620.85.02 open-module DMA-mapping bug. When a mapping insert fails - which
+    # does happen under VRAM pressure, e.g. a 3840x2160 Moonshine stream plus a
+    # heavy Proton game - the error path in intermapRegisterDmaMapping()
+    # unconditionally unlinks the VirtualMemory from Device::DevMemoryTable even
+    # though it still has live mappings. The tree is then corrupt, a later unmap
+    # spins while holding the RM rw-semaphore as writer, and every other GPU
+    # client (nvml, nvidia-modeset, the compositor) blocks behind it. The desktop
+    # freezes and only a hard reset recovers; the log shows
+    # "intermapRegisterDmaMapping: Failed to insert new mapping node" followed by
+    # gpu_vaspace.c:4155/1846 assertions and a hung-task report with the game
+    # process holding the lock.
+    #
+    # Upstream NVIDIA/open-gpu-kernel-modules#1542 (still open). This makes the
+    # cleanup only run when this call actually inserted the node, so a mapping
+    # failure stays a recoverable error instead of a deadlock.
+    #
+    # The patch goes on the `open` kernel-module derivation specifically: with
+    # open = true the modules are built from the open-gpu-kernel-modules tarball,
+    # not from this package's `modsrc`. `nvidiaPackages.<branch>.override` cannot
+    # take it (that override targets the userspace package arguments, not
+    # `mkDriver`'s), but the `open` derivation is the kernel-modules.nix call and
+    # accepts `patches` directly.
+    package = (
+      let
+        base = config.boot.kernelPackages.nvidiaPackages.${config.hardware.nvidia.branch};
+      in
+      base
+      // {
+        open = base.open.override {
+          patches = [ ./patches/nvidia-620-dma-mapping-unlink.patch ];
+        };
+      }
+    );
   };
 
   # The Linux driver ships with Resizable BAR disabled (EnableResizableBar: 0),
