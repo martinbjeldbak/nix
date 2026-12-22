@@ -25,11 +25,11 @@ I use Hyprland and Wayland and have done my best to avoid X11.
   `home/files` mirrors `$HOME` as plain files and `home/martin.nix` links them
   one by one; the Catppuccin theme trees are pinned derivations in
   `home/externals.nix`. See `docs/hyprland-hjem.md`.
-- **disko owns the OS disk; `/home` is off limits.** `nvme0n1` is declared in
-  full in `hosts/corellia/disko.nix` — ESP, root and `/nix` — so that disk
-  boots and runs on its own. `/home` lives on the 980 PRO, is mounted by UUID
-  from `hardware.nix`, and is never formatted: keeping it out of disko is what
-  makes `--mode destroy,format,mount` safe to run.
+- **disko owns the whole layout.** `hosts/corellia/disko.nix` is both the
+  install-time `diskoConfigurations` output and an imported NixOS module, so it
+  generates the mounts for `/`, `/nix`, `/boot` and `/home` — `hardware.nix`
+  declares none. `/home` is a `nodev` entry: disko mounts it but has no create
+  step for it, so `--mode destroy,format,mount` only ever touches `nvme0n1`.
 
 ## Usage
 
@@ -49,8 +49,8 @@ The `justfile` wraps the common operations:
 
 ## Install
 
-From the live ISO: copy the repo to `/tmp`, let disko format `nvme0n1` (ESP,
-root and `/nix`), mount `/home` by UUID, then `nixos-install`:
+From the live ISO: copy the repo to `/tmp`, let disko format `nvme0n1` and
+mount everything (it mounts `/home` too), then `nixos-install`:
 
 ```bash
 nix run github:nix-community/disko/latest -- \
@@ -58,11 +58,21 @@ nix run github:nix-community/disko/latest -- \
 nixos-install --flake /tmp/corellia-nixos#corellia --root /mnt
 ```
 
-`/home` is a separate btrfs subvolume on the second disk, mounted by hand and
-never formatted — disko deliberately knows nothing about that disk. If you are
+`/home` is a separate btrfs subvolume on the second disk. disko only mounts it
+(`nodev`, no create step), so a reinstall never formats it. If you are
 reinstalling over an existing system, remove leftover
 user units from `~/.config/systemd/user` (stale `graphical-session.target.wants`
 links included) — they can dangle or race with the NixOS services.
+
+lanzaboote does not write a UEFI boot entry, so after a fresh install either
+let the firmware discover `\EFI\BOOT\BOOTX64.EFI` or add one explicitly (`-p`
+is the ESP partition number — 1 on a fresh disko install, 2 on the current
+carved disk):
+
+```bash
+sudo efibootmgr -c -d /dev/nvme0n1 -p 1 -L "Linux Boot Manager" \
+  -l '\EFI\systemd\systemd-bootx64.efi'
+```
 
 Longer notes live in `docs/`: [yazi](docs/yazi.md),
 [keybinds](docs/keybinds.md), and [Hyprland via Hjem](docs/hyprland-hjem.md).

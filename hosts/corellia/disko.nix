@@ -1,10 +1,16 @@
 # Declarative layout for the NixOS system disk (nvme0n1, 970 EVO Plus): ESP,
 # root and /nix, so that disk boots and runs on its own.
 #
-# This only touches that disk. /home (nvme1n1p2, subvol=@home) lives on the
-# 980 PRO and is never formatted — it is mounted from
-# hosts/corellia/hardware.nix, deliberately outside disko, so a reinstall
-# cannot destroy it.
+# This file is used twice: as the flake's diskoConfigurations.corellia (what
+# `nix run disko -- --mode destroy,format,mount` acts on) and as an imported
+# NixOS module whose generated fileSystems are the live mounts. It is the
+# single source of truth for every mount on the machine; hardware.nix declares
+# none.
+#
+# /home (nvme1n1p2, subvol=@home) lives on the 980 PRO and is declared as a
+# `nodev`: disko mounts it and emits its fileSystems entry, but that type has
+# no create step at all, so nothing here can ever format it. The destroy and
+# format modes only touch nvme0n1.
 #
 # Partition order follows `priority` (normal 1000; a size="100%" partition is
 # forced last), so a fresh install is p1=ESP, p2=root. The live disk was carved
@@ -73,5 +79,23 @@
         };
       };
     };
+  };
+
+  # Mount-only: no partition table, no filesystem creation. disko mounts this
+  # and emits fileSystems."/home"; it cannot format it even in
+  # destroy,format,mount mode.
+  disko.devices.nodev.home = {
+    type = "nodev";
+    fsType = "btrfs";
+    device = "/dev/disk/by-uuid/c8acbca9-df42-4675-a74f-f85bc2953aa6";
+    mountpoint = "/home";
+    mountOptions = [
+      "subvol=@home"
+      "compress=zstd:3"
+      "ssd"
+      "discard=async"
+      "space_cache=v2"
+      "relatime"
+    ];
   };
 }

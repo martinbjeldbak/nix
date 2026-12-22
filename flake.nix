@@ -4,6 +4,13 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # The same hosts/corellia/disko.nix is both the install-time config and a
+    # NixOS module here, so it is the single source of every mount.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     hjem = {
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -27,6 +34,7 @@
     {
       self,
       nixpkgs,
+      disko,
       hjem,
       ...
     }@inputs:
@@ -41,13 +49,16 @@
         specialArgs = { inherit inputs; };
         modules = [
           ./hosts/corellia
+          disko.nixosModules.disko
+          ./hosts/corellia/disko.nix
           hjem.nixosModules.default
           ./home/martin.nix
         ];
       };
 
       # Read by `nix run github:nix-community/disko/latest -- --flake .#corellia`.
-      # No disko flake input is needed for this output.
+      # The same file is imported above as a module, so the install-time layout
+      # and the running system's mounts cannot drift apart.
       diskoConfigurations.corellia = import ./hosts/corellia/disko.nix;
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
