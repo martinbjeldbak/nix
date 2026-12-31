@@ -29,7 +29,8 @@ launch_apps_as_systemd_services = true
 # so a GUI change applies immediately but is reverted at the next login. Do not
 # set mode/source/community_palette here: the service owns them.
 [theme]
-# ANSI slots in the Ghostty theme; the GUI does not write this key. "palette"
+# ANSI slots in the terminal theme Noctalia generates; the GUI does not write
+# this key. "palette"
 # (the default) maps the MD3 roles onto the 16 slots, which gives you a blue
 # "green" and an unusable diff view; "standard" keeps real red/green/yellow.
 terminal_colors = "standard"
@@ -224,11 +225,11 @@ output_path = "~/.config/git/delta-mode.gitconfig"
 input_path  = "~/.config/noctalia/templates/starship.toml"
 output_path = "~/.config/starship.toml"
 
-# Ghostty is handled by the built-in catalog instead ("ghostty" in
-# theme.templates.builtin_ids, set via Settings → Templates): it writes the same
-# ~/.config/ghostty/themes/noctalia with Noctalia's curated terminal_* tokens,
-# and upstream maintains it. Two templates writing one file is the thing to
-# avoid, so there is no user template for Ghostty here.
+# Ghostty used to be handled by the built-in catalog ("ghostty" in
+# theme.templates.builtin_ids, set via Settings → Templates), which wrote
+# ~/.config/ghostty/themes/noctalia from the terminal_* tokens. Ghostty is gone
+# now that Tern is the terminal, so that entry can be turned off in Settings →
+# Templates; Tern keeps its own theme in-app (~/.config/tern, GUI-owned).
 #
 # Hyprland stays a user template because the built-in one appends
 # `require("noctalia").apply_theme()` to hyprland.lua (which Hjem owns, so it

@@ -49,6 +49,10 @@ hooks:
 gc:
     sudo nix-collect-garbage --delete-older-than 14d
 
+# Bump the flake inputs Renovate cannot: tag and commit pins (see scripts/bump-pins.sh)
+bump-pins:
+    ./scripts/bump-pins.sh
+
 # Show the current generation and store size
 status:
     @nixos-version

@@ -127,6 +127,12 @@ in
       mitmproxy
       tcpdump
 
+      # game development
+      # 4.8 explicitly: nixpkgs' bare `godot` is still 4.7.2. The export
+      # templates linked in ./files below are built from the same attribute, so
+      # bump both together or exports will fail with "no export template found".
+      godot_4_8
+
       # misc tools
       vscode-fhs
       yt-dlp
@@ -187,6 +193,16 @@ in
         "${externals.btop}/catppuccin_macchiato.theme";
       ".config/btop/themes/catppuccin_mocha.theme".source = "${externals.btop}/catppuccin_mocha.theme";
       ".local/share/delta-catppuccin".source = externals.delta;
+
+      # Godot looks for export templates in ~/.local/share/godot/export_templates
+      # (the editor's "Manage Export Templates" writes there). Linked from the
+      # store so Export works offline out of the box; the version directory
+      # inside (4.8.stable) must match the editor, hence the same
+      # `godot_4_8` attribute as the package above. Safe to make a read-only
+      # directory link: nothing writes here unless the editor downloads a
+      # different template set by hand.
+      ".local/share/godot/export_templates".source =
+        "${pkgs.godot_4_8.export-templates-bin}/share/godot/export_templates";
     };
   };
 }

@@ -109,6 +109,11 @@ eval "$(fzf --zsh)"
 # atuin from nixpkgs (the zinit plugin that cloned it is gone)
 eval "$(atuin init zsh)"
 
+# mise: per-project toolchain and environment from .mise/config.toml
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
 # direnv + nix-direnv
 if [[ -f "/etc/profiles/per-user/$USER/share/nix-direnv/direnvrc" ]]; then
   source "/etc/profiles/per-user/$USER/share/nix-direnv/direnvrc"

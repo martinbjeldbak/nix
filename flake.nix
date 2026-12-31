@@ -4,6 +4,18 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # rpcs3 gets its own nixpkgs. nixpkgs lists its licence as
+    # [gpl2Only gpl3Plus unfree], and Hydra never builds unfree, so there has
+    # been no rpcs3 on cache.nixos.org since 0.0.39 (2026-04-23). Any nixpkgs
+    # bump that moves a dependency (qt6, ffmpeg, vulkan-loader, ...) therefore
+    # recompiles it here from source, ~30 minutes. Pinned to a commit, not a
+    # branch, so `nix flake update` and Renovate leave it alone: rpcs3 only
+    # rebuilds when we bump this on purpose, which `just bump-pins` does monthly
+    # via .github/workflows/pins.yaml. To do that by hand, replace the revision
+    # with the current one and re-lock:
+    #   nix flake metadata github:NixOS/nixpkgs/nixos-unstable --json | jq -r .revision
+    nixpkgs-rpcs3.url = "github:NixOS/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
+
     # The same hosts/corellia/disko.nix is both the install-time config and a
     # NixOS module here, so it is the single source of every mount.
     disko = {
@@ -17,7 +29,8 @@
     };
 
     # Secure Boot: signs every generation's UKI and systemd-boot itself with
-    # the local sbctl keys. Pinned to a release tag so Renovate can bump it.
+    # the local sbctl keys. Pinned to a release tag; Renovate cannot move a tag
+    # pin, so `just bump-pins` does.
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.2.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -29,9 +42,42 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Tern, the multiplexing terminal. nixpkgs' own `tern` is jackc's Postgres
+    # migration tool, so it has to come from upstream, where the flake is still
+    # an unmerged PR (stencil-hq/tern#74). Pinned to that PR's head commit;
+    # once it merges, switch to `github:stencil-hq/tern/vX.Y.Z` and let
+    # Renovate bump the tag. Built against this flake's nixpkgs so it links the
+    # host's glibc and finds the Vulkan driver, Wayland and PulseAudio libs.
+    tern = {
+      url = "github:plumj-am/tern/e13632f4d58bf0cb35ad61dd81889ef468b2939b";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Native Rust launcher for WoW.
     lightforge = {
       url = "github:LightforgeProject/lightforge";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Darkline, the PDF reader: not in nixpkgs, and upstream ships the
+    # derivation itself (packaging/nix/package.nix) as `packages.default`.
+    # Pinned to a release tag; Renovate cannot move a tag pin, so `just
+    # bump-pins` does. Built against this flake's nixpkgs so it links the host's
+    # glibc and finds the Vulkan driver and GStreamer plugins at run time
+    # (package.nix RPATHs them by path).
+    darkline = {
+      url = "github:anomalyco/darkline/v1.7.1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Moonshine from upstream rather than nixpkgs: nixos-unstable still packages
+    # 0.22.0, and 0.23.0 is what adds the Nightjar protocol (PyroWave, dynamic
+    # HDR, live bitrate, DVR, ...) that the Apple TV client needs. Pinned to a
+    # release tag; Renovate cannot move a tag pin, so `just bump-pins` does.
+    # Built against this flake's nixpkgs so it links the host's glibc and
+    # resolves the run-time GPU driver.
+    moonshine = {
+      url = "github:hgaiser/moonshine/v0.23.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

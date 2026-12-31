@@ -155,6 +155,12 @@ in
 
   nixpkgs.config.allowUnfree = true;
 
+  # /share/doc installs every package's `doc` output, which makes this
+  # nixos-unstable revision build Python 3.14's HTML docs — those fail with the
+  # shipped Sphinx 9.2.0 (missing tools/static/search_scorer.js). Man pages and
+  # info stay enabled.
+  documentation.doc.enable = false;
+
   # Run prebuilt binaries (VS Code server, npm native modules, JetBrains
   # tooling) against the system loader instead of failing on missing /lib64.
   programs.nix-ld.enable = true;

@@ -15,6 +15,27 @@
         "type": "github"
       }
     },
+    "darkline": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798340505,
+        "narHash": "sha256-lU0QgBEsT/gxLHRj0j5PCLQCeQ7688Zevk76Kg778c0=",
+        "owner": "anomalyco",
+        "repo": "darkline",
+        "rev": "1611c4fc18a2004bfcac0fe7efdbefc9bb5f31c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "anomalyco",
+        "ref": "v1.7.1",
+        "repo": "darkline",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -22,16 +43,55 @@
         ]
       },
       "locked": {
-        "lastModified": 1797831594,
-        "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
+        "lastModified": 1798698284,
+        "narHash": "sha256-QAeC6HlmUwsCD/99BMtaN+iAP7cKx+dgJThEjwyKbn0=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
+        "rev": "8eca3aab851775a085ffac33064f23d25af1ae5d",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
         "repo": "disko",
+        "type": "github"
+      }
+    },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "tern",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1797768663,
+        "narHash": "sha256-5nsFIfTtv6JMJFBIEXNWG6CcFXVPQQ2MLP97Z/6BXGA=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "66700cdbbb2ce4ba0009665bcb008f4525d4aaf2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
+    "ferriscope": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798106083,
+        "narHash": "sha256-UpMfWUMQ5qxoBu2SvrbOMdvJLh86coF35XahMy8ea/c=",
+        "owner": "hgaiser",
+        "repo": "ferriscope",
+        "rev": "ccddff7ddf703fff39d441ef8e2fad2d3fb74590",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hgaiser",
+        "ref": "v0.6.3",
+        "repo": "ferriscope",
         "type": "github"
       }
     },
@@ -58,11 +118,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797214812,
-        "narHash": "sha256-Np6rVRWsKrhy4C3B97fC1Ru7dQ7I7QHRWbiB+uVxj60=",
+        "lastModified": 1798681745,
+        "narHash": "sha256-d65suGvH/3uH2nP3FkYe3fv7nE9YkrVuZfgRdUyMBGQ=",
         "owner": "feel-co",
         "repo": "hjem",
-        "rev": "c16b1c02a27e93e6102c2b4814c521bc5127c652",
+        "rev": "04b767d09f57e95ecda5f7d789286d321f0f353c",
         "type": "github"
       },
       "original": {
@@ -102,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797442851,
-        "narHash": "sha256-gDru+HE47QOwhbhUiy/HTPHsSKRaLtbZyaQywj+kRkU=",
+        "lastModified": 1798295641,
+        "narHash": "sha256-Fa4uSOTMO9aSeThxdXpe+SaRNtBtUBKdg71oJF8RQj8=",
         "owner": "LightforgeProject",
         "repo": "lightforge",
-        "rev": "40cb0efe8449087183b4e6505bd0ca2cb91458e5",
+        "rev": "c5a72241232877fee45ae1a21825da4234053d91",
         "type": "github"
       },
       "original": {
@@ -115,19 +175,57 @@
         "type": "github"
       }
     },
+    "moonshine": {
+      "inputs": {
+        "ferriscope": "ferriscope",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798116128,
+        "narHash": "sha256-2gI1OekSzh9F0gx2UFhc2+eg+qUiSPew4qnHecicNSM=",
+        "owner": "hgaiser",
+        "repo": "moonshine",
+        "rev": "c4f8d637c60fad67d817df8b7845ec3ed77d2da3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hgaiser",
+        "ref": "v0.23.0",
+        "repo": "moonshine",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797333387,
-        "narHash": "sha256-9v7b6pvlx1WyNgmmyRbquy/NZUev21epOQBK3x6jFUM=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-rpcs3": {
+      "locked": {
+        "lastModified": 1798133650,
+        "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "github"
       }
     },
@@ -175,12 +273,33 @@
     },
     "root": {
       "inputs": {
+        "darkline": "darkline",
         "disko": "disko",
         "hjem": "hjem",
         "lanzaboote": "lanzaboote",
         "lightforge": "lightforge",
+        "moonshine": "moonshine",
         "nixpkgs": "nixpkgs",
-        "rlshim": "rlshim"
+        "nixpkgs-rpcs3": "nixpkgs-rpcs3",
+        "rlshim": "rlshim",
+        "tern": "tern"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797702797,
+        "narHash": "sha256-y5nvSosIciUZ0auKbAM9yuIgNDrx2PDwAnYn6ZVQpv8=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "642572e08c39b7108e9dba45edfad95cb8966a0c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "rust-overlay": {
@@ -201,6 +320,28 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "tern": {
+      "inputs": {
+        "fenix": "fenix",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798215480,
+        "narHash": "sha256-+vABlP3PWyz63fK5VWG7BXYaJSeXRlL+iAYEeyV2xlU=",
+        "owner": "plumj-am",
+        "repo": "tern",
+        "rev": "e13632f4d58bf0cb35ad61dd81889ef468b2939b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "plumj-am",
+        "repo": "tern",
+        "rev": "e13632f4d58bf0cb35ad61dd81889ef468b2939b",
         "type": "github"
       }
     }

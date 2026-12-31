@@ -29,9 +29,9 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 }) --
 ---- MY PROGRAMS ----
 ---------------------
 
-local terminal    = "ghostty"
+local terminal    = "tern"
 local fileManager = "luciole"
-local fileManagerTui = "ghostty -e yazi"
+local fileManagerTui = "tern -e yazi"
 -- Noctalia writes captures itself; the output directory lives in
 -- [shell.screenshot] in ~/.config/noctalia/config.toml.
 local menu        = "noctalia msg panel-toggle launcher"
@@ -238,7 +238,7 @@ local mainMod = "ALT" -- Sets "Windows" key as main modifier
 
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- E: GUI file manager (Luciole), SHIFT+E: the TUI one (yazi in Ghostty).
+-- E: GUI file manager (Luciole), SHIFT+E: the TUI one (yazi in Tern).
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(fileManagerTui, { float = true }))
 hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))

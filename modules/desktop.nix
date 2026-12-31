@@ -4,6 +4,7 @@
   config,
   pkgs,
   lib,
+  inputs,
   ...
 }:
 
@@ -250,6 +251,14 @@
     ];
   };
 
+  # Default handler for PDFs, so Open in Luciole, Firefox's download list and
+  # the file pickers all land in Darkline. The entry is named by the app's
+  # BUNDLE_ID (apps/desktop/src/brand.rs -> "anomaly.darkline"), and the
+  # package installs share/applications/anomaly.darkline.desktop.
+  xdg.mime.defaultApplications = {
+    "application/pdf" = [ "anomaly.darkline.desktop" ];
+  };
+
   # --- audio ---------------------------------------------------------------
   # PipeWire replaces PulseAudio entirely; services.pulseaudio is left unset
   # because it already defaults to false.
@@ -365,14 +374,25 @@
     wlr-randr
 
     # Terminals / launchers
-    ghostty
+    # Tern, the multiplexing terminal and the one hyprland.lua launches. Not in
+    # nixpkgs (that `tern` is jackc's Postgres migration tool), so it is built
+    # from the `tern` flake input — upstream's own derivation, still an unmerged
+    # PR. A source build with the self-updater disabled, so Renovate owns the
+    # version.
+    inputs.tern.packages.${pkgs.stdenv.hostPlatform.system}.default
     luciole # native Wayland file manager; also the portal Open/Save dialog
     yazi # TUI file manager (the portal picker is Luciole now, not this)
 
     # Agent tooling (the dotfiles themselves are deployed by Hjem).
     opencode
     opencode-desktop # Electron GUI client for the same agent
+    omp
+
     polychromatic
+    # PDF reader. Not in nixpkgs: built from the `darkline` flake input, which
+    # is upstream's own derivation. A source build, so its update checker is
+    # compiled out and Renovate owns the version.
+    inputs.darkline.packages.${pkgs.stdenv.hostPlatform.system}.default
 
     # Misc desktop
     bluetui
@@ -387,6 +407,9 @@
       variant = "frappe";
       accents = [ "flamingo" ];
     })
+    # Icon theme named by the GTK/xsettingsd settings and read by Noctalia
+    # (gtk-icon-theme-name). Without it only the empty hicolor fallback exists.
+    papirus-icon-theme
     dualsensectl
     easyeffects
     gimp
@@ -414,6 +437,7 @@
     vesktop
     vlc
     xournalpp
+    libation
 
     # Browsers (unfree, allowed in core.nix)
     firefox

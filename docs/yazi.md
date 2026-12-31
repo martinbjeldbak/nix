@@ -1,6 +1,6 @@
 # yazi
 
-yazi is the TUI file manager. `ALT+SHIFT+E` opens it in a floating Ghostty
+yazi is the TUI file manager. `ALT+SHIFT+E` opens it in a floating Tern
 (`hyprland.lua`), `yazi.nvim` uses it inside Neovim, and the `y` function in
 `.zshrc` runs it in a terminal and follows it into the last directory you
 visited.
@@ -55,7 +55,7 @@ ratio = [1, 4, 3]
 
 ## Try it
 
-yazi is in `environment.systemPackages`; run `yazi`, or `ghostty -e yazi` for a
+yazi is in `environment.systemPackages`; run `yazi`, or `tern -e yazi` for a
 window of its own. `ALT+E` opens Luciole for GUI file browsing.
 
 ## In Neovim

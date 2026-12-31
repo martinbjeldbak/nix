@@ -40,8 +40,25 @@ let
         }:/run/opengl-driver/lib"
     '';
   };
+
+  # rpcs3 comes from the pinned nixpkgs input (see flake.nix): it is unfree, so
+  # Hydra never caches it, and every nixpkgs bump would recompile it from
+  # source. allowUnfree is repeated here because this instance is separate from
+  # the system's nixpkgs, where `nixpkgs.config` sets it.
+  pkgs-rpcs3 = import inputs.nixpkgs-rpcs3 {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config.allowUnfree = true;
+  };
 in
 {
+  # Point pkgs.rpcs3 at the pinned build, so both the package list below and the
+  # ES-DE entry in services.nix pick it up without changes there.
+  nixpkgs.overlays = [
+    (final: prev: {
+      rpcs3 = pkgs-rpcs3.rpcs3;
+    })
+  ];
+
   # udev rules for controllers / Steam hardware.
   hardware.steam-hardware.enable = true;
   hardware.uinput.enable = true;

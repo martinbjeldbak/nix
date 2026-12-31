@@ -13,9 +13,9 @@ This file is hand-maintained; update it when the binds change.
 
 | Bind | Action |
 | --- | --- |
-| `ALT+Q` | Ghostty terminal |
+| `ALT+Q` | Tern terminal |
 | `ALT+E` | Luciole file manager |
-| `ALT+SHIFT+E` | yazi, in a floating Ghostty |
+| `ALT+SHIFT+E` | yazi, in a floating Tern |
 | `ALT+SPACE` | Noctalia launcher |
 | `ALT+S` | Noctalia control center |
 | `ALT+COMMA` | Noctalia settings |
