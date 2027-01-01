@@ -43,13 +43,14 @@
     };
 
     # Tern, the multiplexing terminal. nixpkgs' own `tern` is jackc's Postgres
-    # migration tool, so it has to come from upstream, where the flake is still
-    # an unmerged PR (stencil-hq/tern#74). Pinned to that PR's head commit;
-    # once it merges, switch to `github:stencil-hq/tern/vX.Y.Z` and let
-    # Renovate bump the tag. Built against this flake's nixpkgs so it links the
-    # host's glibc and finds the Vulkan driver, Wayland and PulseAudio libs.
+    # migration tool, so it comes from upstream (stencil-hq/tern), whose flake
+    # landed in PR #74 on 2026-12-31. No release tag carries flake.nix yet, so
+    # this tracks a main commit; switch to `github:stencil-hq/tern/vX.Y.Z` and
+    # let Renovate bump the tag once one does. Built against this flake's
+    # nixpkgs so it links the host's glibc and finds the Vulkan driver, Wayland
+    # and PulseAudio libs.
     tern = {
-      url = "github:plumj-am/tern/e13632f4d58bf0cb35ad61dd81889ef468b2939b";
+      url = "github:stencil-hq/tern/f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

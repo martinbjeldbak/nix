@@ -331,17 +331,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798215480,
-        "narHash": "sha256-+vABlP3PWyz63fK5VWG7BXYaJSeXRlL+iAYEeyV2xlU=",
-        "owner": "plumj-am",
+        "lastModified": 1798737373,
+        "narHash": "sha256-vav5GBzDARgDVf4bobqbfJbEZRrBqe8Cwtc9Hm+nB+g=",
+        "owner": "stencil-hq",
         "repo": "tern",
-        "rev": "e13632f4d58bf0cb35ad61dd81889ef468b2939b",
+        "rev": "f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf",
         "type": "github"
       },
       "original": {
-        "owner": "plumj-am",
+        "owner": "stencil-hq",
         "repo": "tern",
-        "rev": "e13632f4d58bf0cb35ad61dd81889ef468b2939b",
+        "rev": "f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf",
         "type": "github"
       }
     }
