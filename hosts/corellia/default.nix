@@ -43,22 +43,6 @@
       };
     })
 
-    # hid-parser (pulled in by solaar) requires flit_core <4, while this rev
-    # ships flit-core 4.2.0. flit 4 still reads the [project] table hid-parser
-    # uses, so relaxing the bound is enough:
-    # https://github.com/NixOS/nixpkgs/pull/607160
-    (final: prev: {
-      python3Packages = prev.python3Packages.overrideScope (
-        pyFinal: pyPrev: {
-          hid-parser = pyPrev.hid-parser.overrideAttrs (old: {
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace pyproject.toml --replace-fail "'flit_core >=3.2,<4'" "'flit_core'"
-            '';
-          });
-        }
-      );
-    })
-
     # opencode-desktop's terminal crate gives its `zig build` step a 600 s
     # wall-clock limit (crates/terminal/build.rs). That is too tight when
     # cargo is compiling the rest of the app in parallel, so give it an hour.

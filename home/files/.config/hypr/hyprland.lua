@@ -221,6 +221,13 @@ hl.config({
 
     follow_mouse = 1,
 
+    -- Numpad keys only report KP_1..KP_0 when Mod2 (NumLock) is locked;
+    -- unlocked, XKB turns them into KP_End/KP_Down/... and apps such as WoW
+    -- under Wine register End/Down instead of NUMPAD1. Every keyboard,
+    -- including keyd's virtual one the Naga side buttons emit through, starts
+    -- with NumLock on so the 12-button plate types real numpad keys.
+    numlock_by_default = true,
+
     sensitivity = -0.5, -- -1.0 - 1.0, 0 means no modification.
 
     touchpad = {

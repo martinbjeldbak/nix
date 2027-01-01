@@ -286,6 +286,40 @@
       ids = [ "*" ];
       settings.main.capslock = "esc";
     };
+
+    # Razer Naga Trinity, 12-button side plate (the 3x4 grid).
+    #
+    # The plate's firmware speaks two interfaces: side buttons 1..11 send the
+    # number-row keys 1..9, 0, minus on the if02 keyboard node, and button 12
+    # sends BTN_SIDE (keyd's mouse1) on the mouse node. The ids end in keyd's
+    # capability hash, which is what separates the three same-named Naga
+    # interfaces; the 1532:0067 prefix alone would match all of them. Explicit
+    # ids outrank default's "*", so these devices leave the default map and
+    # the physical keyboard keeps its own number row and minus.
+    #
+    # mouse1 = kpplus makes keyd grab the mouse node as well and re-emit
+    # pointer motion through its virtual pointer. Side effect: on the 2- and
+    # 7-button plates the side back button (also BTN_SIDE) types kpplus.
+    keyboards.razer-naga = {
+      ids = [
+        "1532:0067:7714fed4" # if02 keyboard: side buttons 1-11
+        "1532:0067:76a19db9" # mouse: side button 12 (BTN_SIDE)
+      ];
+      settings.main = {
+        "1" = "kp1";
+        "2" = "kp2";
+        "3" = "kp3";
+        "4" = "kp4";
+        "5" = "kp5";
+        "6" = "kp6";
+        "7" = "kp7";
+        "8" = "kp8";
+        "9" = "kp9";
+        "0" = "kp0";
+        minus = "kpminus";
+        mouse1 = "kpplus";
+      };
+    };
   };
 
   users.groups.keyd = { };
@@ -327,7 +361,7 @@
       corefonts
       font-awesome
       nerd-fonts.jetbrains-mono
-      nerd-fonts.monaspace
+      nerd-fonts.monaspice
       noto-fonts
       noto-fonts-cjk-sans
       noto-fonts-cjk-serif
