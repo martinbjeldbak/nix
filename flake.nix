@@ -14,7 +14,7 @@
     # via .github/workflows/pins.yaml. To do that by hand, replace the revision
     # with the current one and re-lock:
     #   nix flake metadata github:NixOS/nixpkgs/nixos-unstable --json | jq -r .revision
-    nixpkgs-rpcs3.url = "github:NixOS/nixpkgs/cdaea047fcab9e534ffff5011e32872ec500665d";
+    nixpkgs-rpcs3.url = "github:NixOS/nixpkgs/8c59a3b4ffbac844840f757bb7ba96126542fd11";
 
     # The same hosts/corellia/disko.nix is both the install-time config and a
     # NixOS module here, so it is the single source of every mount.
