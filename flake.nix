@@ -14,7 +14,7 @@
     # via .github/workflows/pins.yaml. To do that by hand, replace the revision
     # with the current one and re-lock:
     #   nix flake metadata github:NixOS/nixpkgs/nixos-unstable --json | jq -r .revision
-    nixpkgs-rpcs3.url = "github:NixOS/nixpkgs/8c59a3b4ffbac844840f757bb7ba96126542fd11";
+    nixpkgs-rpcs3.url = "github:NixOS/nixpkgs/cdda4f038332a15205161f57355c93cc0a516625";
 
     # The same hosts/corellia/disko.nix is both the install-time config and a
     # NixOS module here, so it is the single source of every mount.
@@ -50,7 +50,7 @@
     # nixpkgs so it links the host's glibc and finds the Vulkan driver, Wayland
     # and PulseAudio libs.
     tern = {
-      url = "github:stencil-hq/tern/f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf";
+      url = "github:stencil-hq/tern/6faecc2ba6997d7f0ef2ad9a851e18c397b0d2af";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

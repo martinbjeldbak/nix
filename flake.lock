@@ -215,17 +215,17 @@
     },
     "nixpkgs-rpcs3": {
       "locked": {
-        "lastModified": 1798856667,
-        "narHash": "sha256-mSnQyJi1O9HJMCGYFBYvvWFqGpE+r7onbY1qJmeLdso=",
+        "lastModified": 1798909302,
+        "narHash": "sha256-D12kQ0KB5T9MXVmRZryjruDKctyu77po+IQ9KJEa01c=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "8c59a3b4ffbac844840f757bb7ba96126542fd11",
+        "rev": "cdda4f038332a15205161f57355c93cc0a516625",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "8c59a3b4ffbac844840f757bb7ba96126542fd11",
+        "rev": "cdda4f038332a15205161f57355c93cc0a516625",
         "type": "github"
       }
     },
@@ -331,17 +331,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798737373,
-        "narHash": "sha256-vav5GBzDARgDVf4bobqbfJbEZRrBqe8Cwtc9Hm+nB+g=",
+        "lastModified": 1798891286,
+        "narHash": "sha256-FykCEmYGRVCuQQN29yBaV/yXBUDOFvfl3P9xwOZO38E=",
         "owner": "stencil-hq",
         "repo": "tern",
-        "rev": "f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf",
+        "rev": "6faecc2ba6997d7f0ef2ad9a851e18c397b0d2af",
         "type": "github"
       },
       "original": {
         "owner": "stencil-hq",
         "repo": "tern",
-        "rev": "f7fd42bef6c5bffeb674e13b2eac74eca8ccebbf",
+        "rev": "6faecc2ba6997d7f0ef2ad9a851e18c397b0d2af",
         "type": "github"
       }
     }
